@@ -53,8 +53,28 @@ of the reproducible workflow.
 ```{r crosswalk}
 config <- priogrid::pg_config(nrow = 18, ncol = 36, verbose = FALSE)
 
-regions <- pg_geometry(342:344, config = config)
-regions$region_id <- c("a", "a", "b")
+make_rectangle <- function(xmin, xmax, ymin, ymax) {
+  sf::st_polygon(list(matrix(
+    c(
+      xmin, ymin,
+      xmax, ymin,
+      xmax, ymax,
+      xmin, ymax,
+      xmin, ymin
+    ),
+    ncol = 2,
+    byrow = TRUE
+  )))
+}
+
+regions <- sf::st_sf(
+  region_id = c("a", "b"),
+  geometry = sf::st_sfc(
+    make_rectangle(-10, 6, 0, 10),
+    make_rectangle(6, 20, 0, 10),
+    crs = 4326
+  )
+)
 
 crosswalk <- pg_crosswalk(
   regions,
@@ -65,6 +85,33 @@ crosswalk <- pg_crosswalk(
 )
 
 crosswalk
+```
+
+The boundary at 6 degrees east cuts through the middle source cell. The
+crosswalk therefore demonstrates a genuinely fractional allocation rather
+than merely assigning complete cells to polygons.
+
+```{r crosswalk-map, fig.width=7, fig.height=3.5}
+source_cells <- pg_geometry(342:344, config = config)
+
+ggplot2::ggplot() +
+  ggplot2::geom_sf(
+    data = source_cells,
+    fill = "grey95",
+    color = "white"
+  ) +
+  ggplot2::geom_sf(
+    data = regions,
+    ggplot2::aes(fill = region_id),
+    color = "grey20",
+    alpha = 0.55
+  ) +
+  ggplot2::labs(
+    title = "A target boundary crossing a source cell",
+    fill = "Target region",
+    caption = "Synthetic boundaries for illustration only"
+  ) +
+  pg_theme(legend.position = "bottom")
 ```
 
 Repeated target identifiers are dissolved before intersection. Fractional
@@ -182,7 +229,8 @@ diagnostics.
 
 ```{r compare}
 alternative <- coarse_data
-alternative$rate <- alternative$rate + c(0.1, -0.1)
+alternative$rate <- alternative$rate +
+  rep(c(0.1, -0.1), length.out = nrow(alternative))
 
 pg_compare_resolutions(
   coarse_data,

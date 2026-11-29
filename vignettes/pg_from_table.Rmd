@@ -54,6 +54,7 @@ population <- data.frame(
 config <- priogrid::pg_config(
   nrow = 18,
   ncol = 36,
+  temporal_resolution = "1 year",
   start_date = as.Date("2020-12-31"),
   end_date = as.Date("2021-12-31"),
   verbose = FALSE
@@ -100,7 +101,7 @@ heterogeneity unless that information is supplied separately.
 Use `time_column` when the table contains observations for multiple dates.
 Each date is mapped to an interval in the supplied configuration.
 
-```{r temporal, eval=FALSE}
+```{r temporal}
 population_by_year <- data.frame(
   district_id = rep(c("A", "B"), 2),
   observation_date = as.Date(c(
@@ -120,11 +121,15 @@ population_time <- pg_from_table(
   aggregation = "area_weighted_sum",
   config = config
 )
+
+head(population_time)
 ```
 
 Before conversion, check for duplicate table keys, unmatched identifiers, and
-invalid polygon geometries. Only identifiers present in both inputs are
-retained by the join.
+invalid polygon geometries. Every identifier found in the table must have a
+matching polygon; unmatched table identifiers produce an error. Geography
+units without table observations do not automatically create values in the
+result.
 
 See `vignette("pg_from_vector", package = "priogridR")` for direct polygon
 conversion and additional aggregation rules.

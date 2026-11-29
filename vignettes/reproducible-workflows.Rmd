@@ -1,5 +1,6 @@
 ---
 title: "Reproducible PRIO-GRID workflows"
+description: "Inspect, diagnose, combine, compare, transform, and export PRIO-GRID data in an explicit reproducible workflow."
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Reproducible PRIO-GRID workflows}
@@ -120,14 +121,16 @@ comparison$variables
 The checked result remains an ordinary data frame and can be passed directly
 to temporal, spatial, plotting, and output functions.
 
-```{r finish, eval=FALSE}
+```{r finish}
 analysis_data <- pg_temporal_lag(
   analysis_data,
-  variable = "temperature",
+  value = "temperature",
   time = "year"
 )
 
-pg_write_result(analysis_data, "analysis-data.parquet")
+output_file <- file.path(tempdir(), "analysis-data.rds")
+pg_write_result(analysis_data, output_file, overwrite = TRUE)
+file.exists(output_file)
 ```
 
 For a reproducible analysis, record the input data release, grid configuration,

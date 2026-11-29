@@ -43,15 +43,20 @@ config <- priogrid::pg_config(
 )
 
 temperature <- terra::rast(
-  nrows = 18,
-  ncols = 36,
+  nrows = 36,
+  ncols = 72,
   xmin = -180,
   xmax = 180,
   ymin = -90,
   ymax = 90,
   crs = "EPSG:4326"
 )
-terra::values(temperature) <- seq_len(terra::ncell(temperature)) / 10
+source_xy <- terra::xyFromCell(
+  temperature,
+  seq_len(terra::ncell(temperature))
+)
+terra::values(temperature) <-
+  28 - 0.22 * abs(source_xy[, "y"]) + 0.015 * source_xy[, "x"]
 ```
 
 Convert the raster and request tabular output:
@@ -70,6 +75,10 @@ head(temperature_pg)
 
 ## Choosing an aggregation rule
 
+The source raster above has four times as many cells as the target grid, so
+the conversion genuinely aggregates a finer surface rather than simply
+renaming already aligned cells.
+
 Available rules are `sum`, `mean`, `min`, `max`, `median`, and `modal`.
 Choose the rule based on the variable's meaning:
 
@@ -79,9 +88,16 @@ Choose the rule based on the variable's meaning:
 * use minima, maxima, or medians only when those summaries answer the research
   question.
 
+`sum` is appropriate only when source-cell values are additive quantities.
+Summing a density, rate, or per-area measurement generally does not produce a
+meaningful target-cell value, and unequal source-cell areas may require an
+explicit area-weighted workflow.
+
 When the source raster is coarser than the target grid, `disagg_method`
 controls interpolation. Nearest-neighbor interpolation is appropriate for
-categories, while bilinear or cubic interpolation may suit continuous data.
+categories. Bilinear or cubic interpolation may suit a continuous surface,
+but both introduce values that were not directly observed and should be
+treated as analytical choices.
 
 ## Multiple layers and time
 

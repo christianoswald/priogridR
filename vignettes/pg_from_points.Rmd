@@ -93,14 +93,33 @@ counts_by_type <- pg_from_points(
   longitude = "longitude",
   latitude = "latitude",
   aggregation = "count",
+  time_column = "event_date",
   group_columns = "event_type",
   config = config
 )
+
+counts_by_type
 ```
 
 With `keep_empty = TRUE`, unobserved cells receive zero only for `count`,
 `presence`, and `sum`. Missing means, minima, and maxima remain missing because
 zero would have a different substantive meaning.
+
+```{r empty-cells}
+complete_counts <- pg_from_points(
+  x = events,
+  variable = "event_count",
+  longitude = "longitude",
+  latitude = "latitude",
+  aggregation = "count",
+  time_column = "event_date",
+  keep_empty = TRUE,
+  config = config
+)
+
+head(complete_counts)
+table(complete_counts$measurement_date, complete_counts$event_count == 0)
+```
 
 ## Spatial inputs and output
 
@@ -115,6 +134,7 @@ result <- pg_from_points(
   longitude = "longitude",
   latitude = "latitude",
   aggregation = "count",
+  time_column = "event_date",
   return = "result",
   config = config
 )

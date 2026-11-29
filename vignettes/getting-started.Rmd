@@ -21,35 +21,68 @@ alignment to the official `priogrid` package while providing a consistent
 library(priogridR)
 ```
 
-## Grid identifiers
+## Configure a grid
+
+Every spatial operation uses a `priogrid::pg_config()` object. This vignette
+uses a coarse global grid so that the complete workflow is quick to render and
+the cells remain visible on the map.
+
+```{r config}
+config <- priogrid::pg_config(
+  nrow = 6,
+  ncol = 12,
+  verbose = FALSE
+)
+```
 
 PRIO-GRID identifiers start in the south-western cell and increase eastward,
-then northward. The matrix returned by `pg_create_indices()` is displayed with
-the northernmost row first:
+then northward. Coordinate pairs can be assigned to cells, and cell centres
+can be recovered from their identifiers.
 
-```{r indices}
-pg_create_indices(nrow = 3, ncol = 3)
+```{r locations}
+locations <- data.frame(
+  place = c("west", "central", "east"),
+  longitude = c(-75, 15, 105),
+  latitude = c(15, 45, -15)
+)
+
+locations$pgid <- pg_id_from_coords(
+  locations$longitude,
+  locations$latitude,
+  config = config
+)
+
+locations
+pg_coords_from_id(locations$pgid, config = config)
 ```
 
-## Neighboring cells
+## Create and inspect cell-level data
 
-`pg_neighbors()` returns queen-contiguity neighbors: cells sharing an edge or
-corner. Longitude wraps across the antimeridian by default, while latitude
-does not wrap across the poles.
+The following synthetic surface gives every configured cell an observed
+value. It has no substantive interpretation; its smooth geographic pattern is
+designed to make the mapping example easy to read.
+
+```{r surface}
+cell_data <- pg_coords_from_id(1:72, config = config)
+cell_data$exposure <- with(
+  cell_data,
+  round(50 + 0.18 * xcoord - 0.12 * abs(ycoord), 1)
+)
+
+pg_validate_data(cell_data, config = config)
+head(cell_data)
+```
+
+Use `pg_neighbors()` for a quick vector of first-order queen neighbors. For
+reusable neighbor tables, weights, and spatial lags, see
+`vignette("spatial-context", package = "priogridR")`.
 
 ```{r neighbors}
-pg_neighbors(5, nrow = 3, ncol = 3)
-pg_neighbors(1, nrow = 3, ncol = 3)
-```
-
-For a grid that should not wrap longitudinally, use:
-
-```{r no-wrap}
 pg_neighbors(
-  1,
-  nrow = 3,
-  ncol = 3,
-  wrap_longitude = FALSE
+  locations$pgid[2],
+  nrow = 6,
+  ncol = 12,
+  wrap_longitude = TRUE
 )
 ```
 
@@ -76,16 +109,29 @@ Conversion functions can return:
 Use `pg_write_result()` to save supported tabular or raster outputs. See the
 conversion-workflows vignette for format-specific examples.
 
-## Plot styling
+## Map and customize the result
 
-`pg_theme()` supplies a minimal map-oriented ggplot2 theme:
+`pg_plot()` joins cell-level values to configured polygons. It returns an
+ordinary `ggplot2` object, so titles, labels, captions, and theme components
+can be added directly. `pg_theme()` supplies the map-oriented default theme.
 
-```{r theme, fig.width=5, fig.height=3.5}
-ggplot2::ggplot(
-  mtcars,
-  ggplot2::aes(x = hp, y = mpg)
+```{r map, fig.width=7, fig.height=4}
+pg_plot(
+  cell_data,
+  variable = "exposure",
+  border_color = "white",
+  config = config
 ) +
-  ggplot2::geom_point() +
-  pg_theme()
+  ggplot2::labs(
+    title = "Synthetic cell-level exposure",
+    subtitle = "A complete coarse PRIO-GRID example",
+    fill = "Exposure",
+    caption = "Synthetic values for illustration only"
+  ) +
+  pg_theme(legend.position = "bottom")
 ```
+
+The next steps depend on the source data. See the conversion-workflows
+vignette to choose a converter, and the reproducible-workflows vignette for
+metadata, coverage, missingness, compatibility, comparison, and export.
 

@@ -86,6 +86,20 @@ as a missing-value group. This prevents observations from disappearing during
 aggregation, but users should normally clean or explain missing group labels
 before analysis.
 
+## Inspect the converted result
+
+Conversion is only the first step. Use `pg_metadata()` to record the grid,
+temporal definition, variable semantics, transformation, source, and package
+version that are actually known. Use `pg_describe()`, `pg_coverage()`, and
+`pg_missingness()` to distinguish structural gaps from observed missing
+values before combining the result with other sources.
+
+`pg_assert_compatible()` and `pg_bind()` provide conservative checks and
+combination rules, while `pg_compare()` documents changes between alternative
+or revised datasets. See
+`vignette("reproducible-workflows", package = "priogridR")` for an executable
+end-to-end example.
+
 ## Temporal and geometry validation
 
 Dates supplied through `time` or `time_column` must fall within the intervals

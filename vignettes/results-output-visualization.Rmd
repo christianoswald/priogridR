@@ -41,11 +41,17 @@ useful.
 
 ```{r result}
 events <- data.frame(
-  longitude = c(10, 10.1, 20),
-  latitude = c(50, 50.1, 60)
+  longitude = c(
+    -145, -142, -75, -72, -68, -15, -12, 12, 15,
+    18, 42, 45, 75, 78, 105, 108, 135, 138
+  ),
+  latitude = c(
+    -45, -42, 15, 18, 21, 45, 48, -15, -12,
+    -9, 15, 18, 45, 48, -15, -12, 15, 18
+  )
 )
 
-config <- priogrid::pg_config(nrow = 18, ncol = 36, verbose = FALSE)
+config <- priogrid::pg_config(nrow = 6, ncol = 12, verbose = FALSE)
 
 event_result <- pg_from_points(
   events,
@@ -53,11 +59,13 @@ event_result <- pg_from_points(
   longitude = "longitude",
   latitude = "latitude",
   aggregation = "count",
+  keep_empty = TRUE,
   return = "result",
   config = config
 )
 
 event_result
+pg_metadata(event_result)
 ```
 
 The ordinary tabular representation is available through `as.data.frame()`.
@@ -76,7 +84,9 @@ installed—Parquet. Rasters support TIFF and VRT.
 ```{r write-table}
 csv_file <- file.path(paths$temporary, "event-counts.csv")
 pg_write_result(event_result, csv_file, overwrite = TRUE)
-utils::read.csv(csv_file)
+written_data <- utils::read.csv(csv_file)
+head(written_data)
+sum(written_data$event_count)
 ```
 
 Use explicit overwrite permission in reproducible scripts when replacing an
@@ -88,8 +98,10 @@ component; incompatible or unsupported extensions produce an error. Raster
 construction also requires a unique row for every cell-period combination, so
 duplicate keys should be resolved before requesting raster output.
 
-```{r raster-output, eval=FALSE}
-pg_write_result(raster_result, "data/processed/variable.tif", overwrite = TRUE)
+```{r raster-output}
+raster_file <- file.path(paths$temporary, "event-counts.tif")
+pg_write_result(event_result, raster_file, overwrite = TRUE)
+file.exists(raster_file)
 ```
 
 ## Plot grid data
@@ -97,19 +109,34 @@ pg_write_result(raster_result, "data/processed/variable.tif", overwrite = TRUE)
 `pg_plot()` joins a variable to configured cell polygons and returns an
 ordinary `ggplot2` object.
 
-```{r map, fig.width=7, fig.height=3.5}
-map <- pg_plot(event_data, "event_count", config = config)
+```{r map, fig.width=7, fig.height=4}
+map <- pg_plot(
+  event_data,
+  "event_count",
+  border_color = "white",
+  config = config
+)
 map
 ```
 
 Add layers or replace theme components as with any other ggplot. `pg_theme()`
 can also be used independently.
 
-```{r customize, fig.width=7, fig.height=3.5}
+```{r customize, fig.width=7, fig.height=4}
 map +
-  ggplot2::labs(title = "Example event counts") +
+  ggplot2::labs(
+    title = "Synthetic event counts by grid cell",
+    subtitle = "Zero-event cells are observed structural zeros, not missing values",
+    fill = "Events",
+    caption = "Synthetic events for illustration only"
+  ) +
   pg_theme(legend.position = "bottom")
 ```
+
+Because `keep_empty = TRUE` was used with a count aggregation, cells without
+events are represented by zero. If those cells had instead been omitted from
+the input, `pg_plot()` would display them with its missing-value color. This
+distinction should remain visible in substantive applications.
 
 Temporary example files are removed when the R session ends. In a real
 project, use a persistent project root and keep raw and processed data in

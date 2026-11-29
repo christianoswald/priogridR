@@ -27,8 +27,8 @@ The examples use a deliberately coarse global grid so they render quickly.
 
 ```{r config}
 config <- priogrid::pg_config(
-  nrow = 18,
-  ncol = 36,
+  nrow = 6,
+  ncol = 12,
   start_date = as.Date("2020-12-31"),
   end_date = as.Date("2021-12-31"),
   temporal_resolution = "1 year",
@@ -43,8 +43,8 @@ cells. Coordinates outside a regional grid return `NA` by default.
 
 ```{r coordinate-to-id}
 cells <- pg_id_from_coords(
-  longitude = c(10, 20),
-  latitude = c(50, 60),
+  longitude = c(-75, -15, 45, 105),
+  latitude = c(15, 45, -15, 15),
   config = config
 )
 cells
@@ -75,8 +75,8 @@ panel keys, and—when requested—absent cell-time combinations.
 ```{r validation}
 observations <- data.frame(
   pgid = cells,
-  year = c(2020L, 2020L),
-  events = c(3L, 1L)
+  year = rep(2020L, length(cells)),
+  events = c(3L, 1L, 4L, 2L)
 )
 
 pg_validate_data(
@@ -111,7 +111,7 @@ when it is substantively intended.
 ```{r join}
 cell_attributes <- data.frame(
   pgid = cells,
-  region = c("A", "B")
+  region = c("west", "central", "east", "east")
 )
 
 panel <- pg_join(panel, cell_attributes, by = "pgid")
@@ -121,13 +121,29 @@ panel
 ## Plot a variable
 
 `pg_plot()` creates a `ggplot2` map and returns it for further customization.
+For a legible illustration, the map below uses values for every cell rather
+than magnifying a handful of observations on an otherwise empty global grid.
 
 ```{r plot, fig.width=7, fig.height=3.5}
-pg_plot(
-  panel,
-  variable = "events",
-  time = "year",
-  time_value = 2020L,
-  config = config
+map_data <- pg_coords_from_id(1:72, config = config)
+map_data$accessibility <- with(
+  map_data,
+  round(100 - 0.35 * abs(xcoord) - 0.25 * abs(ycoord), 1)
 )
+
+pg_plot(
+  map_data,
+  variable = "accessibility",
+  border_color = "white",
+  config = config
+) +
+  ggplot2::labs(
+    title = "Synthetic accessibility by grid cell",
+    fill = "Accessibility",
+    caption = "Synthetic values for illustration only"
+  ) +
+  pg_theme(legend.position = "bottom")
 ```
+
+Cells absent from the input would be drawn with the selected `na_color`.
+Those missing cells are distinct from observed cells whose value is zero.
