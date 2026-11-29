@@ -22,7 +22,10 @@ A ggplot2 theme object.
 ## Examples
 
 ``` r
-ggplot2::ggplot(mtcars, ggplot2::aes(x = hp, y = mpg)) +
-  ggplot2::geom_point() +
+cells <- expand.grid(x = 1:3, y = 1:2)
+cells$value <- seq_len(nrow(cells))
+ggplot2::ggplot(cells, ggplot2::aes(x, y, fill = value)) +
+  ggplot2::geom_tile(color = "white") +
+  ggplot2::coord_equal() +
   pg_theme()
 ```

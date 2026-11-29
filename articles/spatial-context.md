@@ -68,6 +68,39 @@ rook
 #> 9   22            58
 ```
 
+A local map makes the selected neighborhood definition easier to verify.
+The example below uses an interior cell so that all eight queen
+neighbors are visible.
+
+``` r
+
+focal_id <- 342L
+focal_neighbors <- pg_neighbor_table(
+  focal_id,
+  method = "queen",
+  config = config
+)
+display_ids <- c(focal_id, focal_neighbors$neighbor_pgid)
+display_geometry <- pg_geometry(display_ids, config = config)
+display_geometry$relationship <- factor(
+  ifelse(display_geometry$pgid == focal_id, "focal", "neighbor"),
+  levels = c("neighbor", "focal")
+)
+
+ggplot2::ggplot(display_geometry) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = relationship),
+    color = "white"
+  ) +
+  ggplot2::labs(
+    title = "Queen neighbors of an interior cell",
+    fill = NULL
+  ) +
+  pg_theme(legend.position = "bottom")
+```
+
+![](spatial-context_files/figure-html/contiguity-map-1.png)
+
 Candidate cells can be restricted explicitly. This is useful when an
 analysis contains only a regional or otherwise selected subset of the
 global grid.

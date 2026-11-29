@@ -21,16 +21,16 @@ project_root <- file.path(tempdir(), "priogridR-vignette-project")
 paths <- pg_paths(project_root, create = TRUE)
 paths
 #> $root
-#> [1] "/tmp/RtmpYBhwS6/priogridR-vignette-project"
+#> [1] "/tmp/RtmpxpgGfn/priogridR-vignette-project"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpYBhwS6/priogridR-vignette-project/data/raw"
+#> [1] "/tmp/RtmpxpgGfn/priogridR-vignette-project/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpYBhwS6/priogridR-vignette-project/data/processed"
+#> [1] "/tmp/RtmpxpgGfn/priogridR-vignette-project/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpYBhwS6/priogridR-vignette-project/data/temp"
+#> [1] "/tmp/RtmpxpgGfn/priogridR-vignette-project/data/temp"
 ```
 
 The returned list can be passed directly to
@@ -45,11 +45,17 @@ metadata are useful.
 ``` r
 
 events <- data.frame(
-  longitude = c(10, 10.1, 20),
-  latitude = c(50, 50.1, 60)
+  longitude = c(
+    -145, -142, -75, -72, -68, -15, -12, 12, 15,
+    18, 42, 45, 75, 78, 105, 108, 135, 138
+  ),
+  latitude = c(
+    -45, -42, 15, 18, 21, 45, 48, -15, -12,
+    -9, 15, 18, 45, 48, -15, -12, 15, 18
+  )
 )
 
-config <- priogrid::pg_config(nrow = 18, ncol = 36, verbose = FALSE)
+config <- priogrid::pg_config(nrow = 6, ncol = 12, verbose = FALSE)
 
 event_result <- pg_from_points(
   events,
@@ -57,15 +63,21 @@ event_result <- pg_from_points(
   longitude = "longitude",
   latitude = "latitude",
   aggregation = "count",
+  keep_empty = TRUE,
   return = "result",
   config = config
 )
 
 event_result
 #> <pg_result>
-#>   Rows: 3
+#>   Rows: 72
 #>   Raster layers: 1
 #>   Variable: event_count
+pg_metadata(event_result)
+#> <pg_metadata>
+#>   Object: pg_result
+#>   Grid: 6 x 12 (72 cells)
+#>   Variables: event_count
 ```
 
 The ordinary tabular representation is available through
@@ -76,9 +88,12 @@ The ordinary tabular representation is available through
 event_data <- as.data.frame(event_result)
 head(event_data)
 #>   pgid event_count
-#> 1  488           1
-#> 2  524           1
-#> 3  525           1
+#> 1   54           2
+#> 2   57           2
+#> 3   40           3
+#> 4   44           2
+#> 5   47           2
+#> 6   31           3
 ```
 
 ## Write outputs
@@ -92,11 +107,17 @@ installed—Parquet. Rasters support TIFF and VRT.
 
 csv_file <- file.path(paths$temporary, "event-counts.csv")
 pg_write_result(event_result, csv_file, overwrite = TRUE)
-utils::read.csv(csv_file)
+written_data <- utils::read.csv(csv_file)
+head(written_data)
 #>   pgid event_count
-#> 1  488           1
-#> 2  524           1
-#> 3  525           1
+#> 1   54           2
+#> 2   57           2
+#> 3   40           3
+#> 4   44           2
+#> 5   47           2
+#> 6   31           3
+sum(written_data$event_count)
+#> [1] 18
 ```
 
 Use explicit overwrite permission in reproducible scripts when replacing
@@ -111,7 +132,10 @@ requesting raster output.
 
 ``` r
 
-pg_write_result(raster_result, "data/processed/variable.tif", overwrite = TRUE)
+raster_file <- file.path(paths$temporary, "event-counts.tif")
+pg_write_result(event_result, raster_file, overwrite = TRUE)
+file.exists(raster_file)
+#> [1] TRUE
 ```
 
 ## Plot grid data
@@ -122,7 +146,12 @@ joins a variable to configured cell polygons and returns an ordinary
 
 ``` r
 
-map <- pg_plot(event_data, "event_count", config = config)
+map <- pg_plot(
+  event_data,
+  "event_count",
+  border_color = "white",
+  config = config
+)
 map
 ```
 
@@ -135,11 +164,23 @@ can also be used independently.
 ``` r
 
 map +
-  ggplot2::labs(title = "Example event counts") +
+  ggplot2::labs(
+    title = "Synthetic event counts by grid cell",
+    subtitle = "Zero-event cells are observed structural zeros, not missing values",
+    fill = "Events",
+    caption = "Synthetic events for illustration only"
+  ) +
   pg_theme(legend.position = "bottom")
 ```
 
 ![](results-output-visualization_files/figure-html/customize-1.png)
+
+Because `keep_empty = TRUE` was used with a count aggregation, cells
+without events are represented by zero. If those cells had instead been
+omitted from the input,
+[`pg_plot()`](https://christianoswald.github.io/priogridR/reference/pg_plot.md)
+would display them with its missing-value color. This distinction should
+remain visible in substantive applications.
 
 Temporary example files are removed when the R session ends. In a real
 project, use a persistent project root and keep raw and processed data

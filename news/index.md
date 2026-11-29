@@ -1,5 +1,24 @@
 # Changelog
 
+## priogridR 0.9.1
+
+### Documentation and examples
+
+- Reworked the getting-started vignette around a complete,
+  domain-specific PRIO-GRID workflow and removed the unrelated `mtcars`
+  example.
+- Improved mapping examples with denser synthetic data, meaningful
+  legends, explicit zero-versus-missing-value guidance, and consistent
+  presentation.
+- Corrected incomplete or potentially misleading raster, NetCDF, point,
+  vector, table, and output examples.
+- Added more informative fractional-crosswalk and neighborhood
+  illustrations and integrated the metadata and diagnostic functions
+  into the conversion documentation.
+- Made self-contained examples executable where practical and
+  standardized vignette descriptions, terminology, output display, and
+  cross-references.
+
 ## priogridR 0.9.0
 
 ### Metadata and diagnostics

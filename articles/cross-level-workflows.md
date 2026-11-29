@@ -51,8 +51,28 @@ boundaries part of the reproducible workflow.
 
 config <- priogrid::pg_config(nrow = 18, ncol = 36, verbose = FALSE)
 
-regions <- pg_geometry(342:344, config = config)
-regions$region_id <- c("a", "a", "b")
+make_rectangle <- function(xmin, xmax, ymin, ymax) {
+  sf::st_polygon(list(matrix(
+    c(
+      xmin, ymin,
+      xmax, ymin,
+      xmax, ymax,
+      xmin, ymax,
+      xmin, ymin
+    ),
+    ncol = 2,
+    byrow = TRUE
+  )))
+}
+
+regions <- sf::st_sf(
+  region_id = c("a", "b"),
+  geometry = sf::st_sfc(
+    make_rectangle(-10, 6, 0, 10),
+    make_rectangle(6, 20, 0, 10),
+    crs = 4326
+  )
+)
 
 crosswalk <- pg_crosswalk(
   regions,
@@ -64,14 +84,46 @@ crosswalk <- pg_crosswalk(
 
 crosswalk
 #>   pgid region_id overlap_area_km2 allocation_area_km2 cell_fraction
-#> 1  342         a          1233205             1233205             1
-#> 2  343         a          1233205             1233205             1
-#> 3  344         b          1233205             1233205             1
+#> 1  342         a        1233204.7           1233204.7     1.0000000
+#> 2  343         a         739695.2            739695.2     0.5998155
+#> 3  343         b         492808.6            492808.6     0.3996162
+#> 4  344         b        1233204.7           1233204.7     1.0000000
 #>   target_fraction
-#> 1             0.5
-#> 2             0.5
-#> 3             1.0
+#> 1       0.6225899
+#> 2       0.3734390
+#> 3       0.2847630
+#> 4       0.7125911
 ```
+
+The boundary at 6 degrees east cuts through the middle source cell. The
+crosswalk therefore demonstrates a genuinely fractional allocation
+rather than merely assigning complete cells to polygons.
+
+``` r
+
+source_cells <- pg_geometry(342:344, config = config)
+
+ggplot2::ggplot() +
+  ggplot2::geom_sf(
+    data = source_cells,
+    fill = "grey95",
+    color = "white"
+  ) +
+  ggplot2::geom_sf(
+    data = regions,
+    ggplot2::aes(fill = region_id),
+    color = "grey20",
+    alpha = 0.55
+  ) +
+  ggplot2::labs(
+    title = "A target boundary crossing a source cell",
+    fill = "Target region",
+    caption = "Synthetic boundaries for illustration only"
+  ) +
+  pg_theme(legend.position = "bottom")
+```
+
+![](cross-level-workflows_files/figure-html/crosswalk-map-1.png)
 
 Repeated target identifiers are dissolved before intersection.
 Fractional assignment returns every positive-area overlap.
@@ -115,9 +167,9 @@ transferred <- pg_area_weight(
 )
 
 transferred
-#>   region_id population population_coverage rate rate_coverage
-#> 1         a        300                   1 0.15             1
-#> 2         b        300                   1 0.40             1
+#>   region_id population population_coverage      rate rate_coverage
+#> 1         a   219.9631                   1 0.1374928             1
+#> 2         b   379.9232                   1 0.3428963             1
 ```
 
 Each output variable receives a `_coverage` column. It is the share of
@@ -145,8 +197,8 @@ country_result <- pg_to_country(
 
 country_result$data
 #>   region_id population population_coverage
-#> 1         a        300                   1
-#> 2         b        300                   1
+#> 1         a   219.9631                   1
+#> 2         b   379.9232                   1
 ```
 
 Setting `return_crosswalk = TRUE` makes the exact spatial allocation
@@ -210,7 +262,8 @@ can return either row-level differences or compact diagnostics.
 ``` r
 
 alternative <- coarse_data
-alternative$rate <- alternative$rate + c(0.1, -0.1)
+alternative$rate <- alternative$rate +
+  rep(c(0.1, -0.1), length.out = nrow(alternative))
 
 pg_compare_resolutions(
   coarse_data,

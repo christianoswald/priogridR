@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting geographically indexed tables</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/pg_from_table.Rmd" class="external-link"><code>vignettes/pg_from_table.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_table.Rmd" class="external-link"><code>vignettes/pg_from_table.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_table.Rmd</code></div>
     </div>
 
@@ -117,6 +117,7 @@ transfers the values to PRIO-GRID.</p>
 <span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
 <span>  nrow <span class="op">=</span> <span class="fl">18</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="fl">36</span>,</span>
+<span>  temporal_resolution <span class="op">=</span> <span class="st">"1 year"</span>,</span>
 <span>  start_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-12-31"</span><span class="op">)</span>,</span>
 <span>  end_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-12-31"</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -193,10 +194,21 @@ configuration.</p>
 <span>  time_column <span class="op">=</span> <span class="st">"observation_date"</span>,</span>
 <span>  aggregation <span class="op">=</span> <span class="st">"area_weighted_sum"</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">population_time</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pgid measurement_date population</span></span>
+<span><span class="co">#&gt; 1  487       2020-12-31   26308.96</span></span>
+<span><span class="co">#&gt; 2  487       2021-12-31   26835.14</span></span>
+<span><span class="co">#&gt; 3  488       2020-12-31   65772.40</span></span>
+<span><span class="co">#&gt; 4  488       2021-12-31   67087.85</span></span>
+<span><span class="co">#&gt; 5  489       2020-12-31   39463.44</span></span>
+<span><span class="co">#&gt; 6  489       2021-12-31   40252.71</span></span></code></pre></div>
 <p>Before conversion, check for duplicate table keys, unmatched
-identifiers, and invalid polygon geometries. Only identifiers present in
-both inputs are retained by the join.</p>
+identifiers, and invalid polygon geometries. Every identifier found in
+the table must have a matching polygon; unmatched table identifiers
+produce an error. Geography units without table observations do not
+automatically create values in the result.</p>
 <p>See <code><a href="../articles/pg_from_vector.html">vignette("pg_from_vector", package = "priogridR")</a></code>
 for direct polygon conversion and additional aggregation rules.</p>
 </div>

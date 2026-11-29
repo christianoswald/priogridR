@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Aggregation and cross-level workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>cross-level-workflows.Rmd</code></div>
     </div>
 
@@ -117,8 +117,28 @@ boundaries part of the reproducible workflow.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">18</span>, ncol <span class="op">=</span> <span class="fl">36</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_geometry.html">pg_geometry</a></span><span class="op">(</span><span class="fl">342</span><span class="op">:</span><span class="fl">344</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
-<span><span class="va">regions</span><span class="op">$</span><span class="va">region_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
+<span><span class="va">make_rectangle</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">xmin</span>, <span class="va">xmax</span>, <span class="va">ymin</span>, <span class="va">ymax</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_polygon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="va">xmin</span>, <span class="va">ymin</span>,</span>
+<span>      <span class="va">xmax</span>, <span class="va">ymin</span>,</span>
+<span>      <span class="va">xmax</span>, <span class="va">ymax</span>,</span>
+<span>      <span class="va">xmin</span>, <span class="va">ymax</span>,</span>
+<span>      <span class="va">xmin</span>, <span class="va">ymin</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    ncol <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    byrow <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">st_sf</a></span><span class="op">(</span></span>
+<span>  region_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>,</span>
+<span>  geometry <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span></span>
+<span>    <span class="fu">make_rectangle</span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">6</span>, <span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
+<span>    <span class="fu">make_rectangle</span><span class="op">(</span><span class="fl">6</span>, <span class="fl">20</span>, <span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
+<span>    crs <span class="op">=</span> <span class="fl">4326</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">crosswalk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_crosswalk.html">pg_crosswalk</a></span><span class="op">(</span></span>
 <span>  <span class="va">regions</span>,</span>
@@ -130,13 +150,40 @@ boundaries part of the reproducible workflow.</p>
 <span></span>
 <span><span class="va">crosswalk</span></span>
 <span><span class="co">#&gt;   pgid region_id overlap_area_km2 allocation_area_km2 cell_fraction</span></span>
-<span><span class="co">#&gt; 1  342         a          1233205             1233205             1</span></span>
-<span><span class="co">#&gt; 2  343         a          1233205             1233205             1</span></span>
-<span><span class="co">#&gt; 3  344         b          1233205             1233205             1</span></span>
+<span><span class="co">#&gt; 1  342         a        1233204.7           1233204.7     1.0000000</span></span>
+<span><span class="co">#&gt; 2  343         a         739695.2            739695.2     0.5998155</span></span>
+<span><span class="co">#&gt; 3  343         b         492808.6            492808.6     0.3996162</span></span>
+<span><span class="co">#&gt; 4  344         b        1233204.7           1233204.7     1.0000000</span></span>
 <span><span class="co">#&gt;   target_fraction</span></span>
-<span><span class="co">#&gt; 1             0.5</span></span>
-<span><span class="co">#&gt; 2             0.5</span></span>
-<span><span class="co">#&gt; 3             1.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1       0.6225899</span></span>
+<span><span class="co">#&gt; 2       0.3734390</span></span>
+<span><span class="co">#&gt; 3       0.2847630</span></span>
+<span><span class="co">#&gt; 4       0.7125911</span></span></code></pre></div>
+<p>The boundary at 6 degrees east cuts through the middle source cell.
+The crosswalk therefore demonstrates a genuinely fractional allocation
+rather than merely assigning complete cells to polygons.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">source_cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_geometry.html">pg_geometry</a></span><span class="op">(</span><span class="fl">342</span><span class="op">:</span><span class="fl">344</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="va">source_cells</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"grey95"</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"white"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="va">regions</span>,</span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">region_id</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"grey20"</span>,</span>
+<span>    alpha <span class="op">=</span> <span class="fl">0.55</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"A target boundary crossing a source cell"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"Target region"</span>,</span>
+<span>    caption <span class="op">=</span> <span class="st">"Synthetic boundaries for illustration only"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="cross-level-workflows_files/figure-html/crosswalk-map-1.png" class="r-plt" alt="" width="672"></p>
 <p>Repeated target identifiers are dissolved before intersection.
 Fractional assignment returns every positive-area overlap.
 <code>assignment = "largest"</code> assigns the whole source cell to the
@@ -166,7 +213,7 @@ the intersection.</li>
 <p>An extensive variable is additive over space. Population counts and
 event counts are common examples. An intensive variable describes a
 local level or rate and should not normally be summed.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grid_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  pgid <span class="op">=</span> <span class="fl">342</span><span class="op">:</span><span class="fl">344</span>,</span>
 <span>  population <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span><span class="op">)</span>,</span>
@@ -185,9 +232,9 @@ local level or rate and should not normally be summed.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">transferred</span></span>
-<span><span class="co">#&gt;   region_id population population_coverage rate rate_coverage</span></span>
-<span><span class="co">#&gt; 1         a        300                   1 0.15             1</span></span>
-<span><span class="co">#&gt; 2         b        300                   1 0.40             1</span></span></code></pre></div>
+<span><span class="co">#&gt;   region_id population population_coverage      rate rate_coverage</span></span>
+<span><span class="co">#&gt; 1         a   219.9631                   1 0.1374928             1</span></span>
+<span><span class="co">#&gt; 2         b   379.9232                   1 0.3428963             1</span></span></code></pre></div>
 <p>Each output variable receives a <code>_coverage</code> column. It is
 the share of the relevant allocation weight represented by non-missing
 values. With <code>na_rm = FALSE</code>, incomplete coverage produces a
@@ -199,7 +246,7 @@ missing estimate but the coverage diagnostic remains available.</p>
 <p><code><a href="../reference/pg_to_country.html">pg_to_country()</a></code> combines crosswalk construction and
 value transfer. It does not download or bundle a particular
 country-boundary dataset.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">country_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_to_country.html">pg_to_country</a></span><span class="op">(</span></span>
 <span>  <span class="va">grid_data</span>,</span>
 <span>  countries <span class="op">=</span> <span class="va">regions</span>,</span>
@@ -212,8 +259,8 @@ country-boundary dataset.</p>
 <span></span>
 <span><span class="va">country_result</span><span class="op">$</span><span class="va">data</span></span>
 <span><span class="co">#&gt;   region_id population population_coverage</span></span>
-<span><span class="co">#&gt; 1         a        300                   1</span></span>
-<span><span class="co">#&gt; 2         b        300                   1</span></span></code></pre></div>
+<span><span class="co">#&gt; 1         a   219.9631                   1</span></span>
+<span><span class="co">#&gt; 2         b   379.9232                   1</span></span></code></pre></div>
 <p>Setting <code>return_crosswalk = TRUE</code> makes the exact spatial
 allocation available for inspection, storage, and reuse.</p>
 <p>One boundary definition is used in each call. When a historical panel
@@ -226,7 +273,7 @@ present-day borders to past observations.</p>
 <h2 id="change-grid-resolution">Change grid resolution<a class="anchor" aria-label="anchor" href="#change-grid-resolution"></a>
 </h2>
 <p>Resolution changes use the same extensive-versus-intensive rules.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fine</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">18</span>, ncol <span class="op">=</span> <span class="fl">36</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">coarse</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">9</span>, ncol <span class="op">=</span> <span class="fl">18</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fine_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">342L</span>, <span class="fl">343L</span>, <span class="fl">378L</span>, <span class="fl">379L</span><span class="op">)</span></span>
@@ -266,9 +313,10 @@ weight.</p>
 <p>After two alternatives have been placed on the same grid,
 <code><a href="../reference/pg_compare_resolutions.html">pg_compare_resolutions()</a></code> can return either row-level
 differences or compact diagnostics.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alternative</span> <span class="op">&lt;-</span> <span class="va">coarse_data</span></span>
-<span><span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">alternative</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/pg_compare_resolutions.html">pg_compare_resolutions</a></span><span class="op">(</span></span>
 <span>  <span class="va">coarse_data</span>,</span>

@@ -42,8 +42,8 @@ config <- priogrid::pg_config(
 )
 
 precipitation <- terra::rast(
-  nrows = 18,
-  ncols = 36,
+  nrows = 36,
+  ncols = 72,
   nlyrs = 2,
   xmin = -180,
   xmax = 180,
@@ -51,9 +51,16 @@ precipitation <- terra::rast(
   ymax = 90,
   crs = "EPSG:4326"
 )
+precipitation_xy <- terra::xyFromCell(
+  precipitation[[1]],
+  seq_len(terra::ncell(precipitation))
+)
+base_precipitation <-
+  80 + 0.7 * (90 - abs(precipitation_xy[, "y"])) +
+  0.08 * precipitation_xy[, "x"]
 terra::values(precipitation) <- cbind(
-  rep(10, terra::ncell(precipitation)),
-  rep(12, terra::ncell(precipitation))
+  base_precipitation,
+  base_precipitation + 12
 )
 ```
 
@@ -75,7 +82,10 @@ head(precipitation_pg)
 
 ## Reading a NetCDF file
 
-When a file contains one main variable, pass its path directly:
+When a file contains one main variable, pass its path directly. This
+example assumes that the selected variable has two annual layers but
+does not have reliable time metadata, so the dates are supplied
+explicitly:
 
 ``` r
 
@@ -83,6 +93,7 @@ precipitation_pg <- pg_from_netcdf(
   x = "data/raw/precipitation.nc",
   variable = "precipitation",
   aggregation = "mean",
+  time = c(2020, 2021),
   config = config
 )
 ```
@@ -97,7 +108,8 @@ temperature_pg <- pg_from_netcdf(
   source_variable = "temperature",
   variable = "temperature",
   aggregation = "mean",
-  layer = 1:12,
+  layer = 1:2,
+  time = c(2020, 2021),
   config = config
 )
 ```
@@ -112,6 +124,13 @@ If valid time metadata are present, the function uses them
 automatically. Otherwise, supply one `time` value per selected layer.
 The `layer` argument can select layers by position or name before time
 validation.
+
+NetCDF calendars and time encodings vary between providers. Inspect the
+layer names,
+[`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
+result, units, calendar, and source documentation before conversion. For
+monthly data, define a monthly `pg_config()` and supply one date per
+selected month when automatic time recovery is incomplete.
 
 Use `na_values` for encoded missing values:
 

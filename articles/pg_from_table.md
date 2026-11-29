@@ -45,6 +45,7 @@ population <- data.frame(
 config <- priogrid::pg_config(
   nrow = 18,
   ncol = 36,
+  temporal_resolution = "1 year",
   start_date = as.Date("2020-12-31"),
   end_date = as.Date("2021-12-31"),
   verbose = FALSE
@@ -121,11 +122,22 @@ population_time <- pg_from_table(
   aggregation = "area_weighted_sum",
   config = config
 )
+
+head(population_time)
+#>   pgid measurement_date population
+#> 1  487       2020-12-31   26308.96
+#> 2  487       2021-12-31   26835.14
+#> 3  488       2020-12-31   65772.40
+#> 4  488       2021-12-31   67087.85
+#> 5  489       2020-12-31   39463.44
+#> 6  489       2021-12-31   40252.71
 ```
 
 Before conversion, check for duplicate table keys, unmatched
-identifiers, and invalid polygon geometries. Only identifiers present in
-both inputs are retained by the join.
+identifiers, and invalid polygon geometries. Every identifier found in
+the table must have a matching polygon; unmatched table identifiers
+produce an error. Geography units without table observations do not
+automatically create values in the result.
 
 See
 [`vignette("pg_from_vector", package = "priogridR")`](https://christianoswald.github.io/priogridR/articles/pg_from_vector.md)

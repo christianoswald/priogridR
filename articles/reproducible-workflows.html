@@ -10,6 +10,9 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Reproducible PRIO-GRID workflows">
+<meta name="description" content="Inspect, diagnose, combine, compare, transform, and export PRIO-GRID data in an explicit reproducible workflow.">
+<meta property="og:description" content="Inspect, diagnose, combine, compare, transform, and export PRIO-GRID data in an explicit reproducible workflow.">
+<meta property="og:image" content="https://christianoswald.github.io/priogridR/logo.svg">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible PRIO-GRID workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-workflows.Rmd</code></div>
     </div>
 
@@ -209,11 +212,14 @@ directly to temporal, spatial, plotting, and output functions.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">analysis_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_temporal_lag.html">pg_temporal_lag</a></span><span class="op">(</span></span>
 <span>  <span class="va">analysis_data</span>,</span>
-<span>  variable <span class="op">=</span> <span class="st">"temperature"</span>,</span>
+<span>  value <span class="op">=</span> <span class="st">"temperature"</span>,</span>
 <span>  time <span class="op">=</span> <span class="st">"year"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/pg_write_result.html">pg_write_result</a></span><span class="op">(</span><span class="va">analysis_data</span>, <span class="st">"analysis-data.parquet"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">output_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"analysis-data.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pg_write_result.html">pg_write_result</a></span><span class="op">(</span><span class="va">analysis_data</span>, <span class="va">output_file</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">output_file</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>For a reproducible analysis, record the input data release, grid
 configuration, variable semantics, transformations, and package version
 alongside the result. <code><a href="../reference/pg_metadata.html">pg_metadata()</a></code> provides a common

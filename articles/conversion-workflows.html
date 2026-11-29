@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Choosing a PRIO-GRID conversion workflow</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/conversion-workflows.Rmd" class="external-link"><code>vignettes/conversion-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/conversion-workflows.Rmd" class="external-link"><code>vignettes/conversion-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>conversion-workflows.Rmd</code></div>
     </div>
 
@@ -188,6 +188,23 @@ converted to zero.</p>
 variable are retained as a missing-value group. This prevents
 observations from disappearing during aggregation, but users should
 normally clean or explain missing group labels before analysis.</p>
+</div>
+<div class="section level2">
+<h2 id="inspect-the-converted-result">Inspect the converted result<a class="anchor" aria-label="anchor" href="#inspect-the-converted-result"></a>
+</h2>
+<p>Conversion is only the first step. Use <code><a href="../reference/pg_metadata.html">pg_metadata()</a></code> to
+record the grid, temporal definition, variable semantics,
+transformation, source, and package version that are actually known. Use
+<code><a href="../reference/pg_describe.html">pg_describe()</a></code>, <code><a href="../reference/pg_coverage.html">pg_coverage()</a></code>, and
+<code><a href="../reference/pg_missingness.html">pg_missingness()</a></code> to distinguish structural gaps from
+observed missing values before combining the result with other
+sources.</p>
+<p><code><a href="../reference/pg_assert_compatible.html">pg_assert_compatible()</a></code> and <code><a href="../reference/pg_bind.html">pg_bind()</a></code>
+provide conservative checks and combination rules, while
+<code><a href="../reference/pg_compare.html">pg_compare()</a></code> documents changes between alternative or
+revised datasets. See
+<code><a href="../articles/reproducible-workflows.html">vignette("reproducible-workflows", package = "priogridR")</a></code>
+for an executable end-to-end example.</p>
 </div>
 <div class="section level2">
 <h2 id="temporal-and-geometry-validation">Temporal and geometry validation<a class="anchor" aria-label="anchor" href="#temporal-and-geometry-validation"></a>

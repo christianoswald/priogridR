@@ -85,6 +85,28 @@ retained as a missing-value group. This prevents observations from
 disappearing during aggregation, but users should normally clean or
 explain missing group labels before analysis.
 
+## Inspect the converted result
+
+Conversion is only the first step. Use
+[`pg_metadata()`](https://christianoswald.github.io/priogridR/reference/pg_metadata.md)
+to record the grid, temporal definition, variable semantics,
+transformation, source, and package version that are actually known. Use
+[`pg_describe()`](https://christianoswald.github.io/priogridR/reference/pg_describe.md),
+[`pg_coverage()`](https://christianoswald.github.io/priogridR/reference/pg_coverage.md),
+and
+[`pg_missingness()`](https://christianoswald.github.io/priogridR/reference/pg_missingness.md)
+to distinguish structural gaps from observed missing values before
+combining the result with other sources.
+
+[`pg_assert_compatible()`](https://christianoswald.github.io/priogridR/reference/pg_assert_compatible.md)
+and
+[`pg_bind()`](https://christianoswald.github.io/priogridR/reference/pg_bind.md)
+provide conservative checks and combination rules, while
+[`pg_compare()`](https://christianoswald.github.io/priogridR/reference/pg_compare.md)
+documents changes between alternative or revised datasets. See
+[`vignette("reproducible-workflows", package = "priogridR")`](https://christianoswald.github.io/priogridR/articles/reproducible-workflows.md)
+for an executable end-to-end example.
+
 ## Temporal and geometry validation
 
 Dates supplied through `time` or `time_column` must fall within the

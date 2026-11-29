@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Spatial context</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-context.Rmd</code></div>
     </div>
 
@@ -135,10 +135,38 @@ must share an edge.</p>
 <span><span class="co">#&gt; 7   22            21</span></span>
 <span><span class="co">#&gt; 8   22            23</span></span>
 <span><span class="co">#&gt; 9   22            58</span></span></code></pre></div>
+<p>A local map makes the selected neighborhood definition easier to
+verify. The example below uses an interior cell so that all eight queen
+neighbors are visible.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">focal_id</span> <span class="op">&lt;-</span> <span class="fl">342L</span></span>
+<span><span class="va">focal_neighbors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_neighbor_table.html">pg_neighbor_table</a></span><span class="op">(</span></span>
+<span>  <span class="va">focal_id</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"queen"</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">display_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">focal_id</span>, <span class="va">focal_neighbors</span><span class="op">$</span><span class="va">neighbor_pgid</span><span class="op">)</span></span>
+<span><span class="va">display_geometry</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_geometry.html">pg_geometry</a></span><span class="op">(</span><span class="va">display_ids</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">display_geometry</span><span class="op">$</span><span class="va">relationship</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">display_geometry</span><span class="op">$</span><span class="va">pgid</span> <span class="op">==</span> <span class="va">focal_id</span>, <span class="st">"focal"</span>, <span class="st">"neighbor"</span><span class="op">)</span>,</span>
+<span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"neighbor"</span>, <span class="st">"focal"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">display_geometry</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">relationship</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"white"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Queen neighbors of an interior cell"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="spatial-context_files/figure-html/contiguity-map-1.png" class="r-plt" alt="" width="576"></p>
 <p>Candidate cells can be restricted explicitly. This is useful when an
 analysis contains only a regional or otherwise selected subset of the
 global grid.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_neighbor_table.html">pg_neighbor_table</a></span><span class="op">(</span></span>
 <span>  pgid <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">22</span>,</span>
 <span>  candidates <span class="op">=</span> <span class="fl">18</span><span class="op">:</span><span class="fl">25</span>,</span>
@@ -154,7 +182,7 @@ global grid.</p>
 <span><span class="co">#&gt; 6   22            23</span></span></code></pre></div>
 <p>Distance-band and k-nearest-neighbor definitions include distances
 between cell centres in kilometres.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">distance_neighbors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_neighbor_table.html">pg_neighbor_table</a></span><span class="op">(</span></span>
 <span>  <span class="fl">20</span><span class="op">:</span><span class="fl">22</span>,</span>
 <span>  candidates <span class="op">=</span> <span class="fl">18</span><span class="op">:</span><span class="fl">25</span>,</span>
@@ -209,7 +237,7 @@ between cell centres in kilometres.</p>
 <p>Binary weights treat all listed neighbors equally. Row
 standardization, which is enabled by default, makes the weights for each
 focal cell sum to one.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rook_weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_weights.html">pg_weights</a></span><span class="op">(</span><span class="va">rook</span><span class="op">)</span></span>
 <span><span class="va">rook_weights</span></span>
 <span><span class="co">#&gt;   pgid neighbor_pgid    weight</span></span>
@@ -224,7 +252,7 @@ focal cell sum to one.</p>
 <span><span class="co">#&gt; 9   22            58 0.3333333</span></span></code></pre></div>
 <p>Inverse-distance weights require a table containing
 <code>distance_km</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_weights.html">pg_weights</a></span><span class="op">(</span><span class="va">nearest_neighbors</span>, type <span class="op">=</span> <span class="st">"inverse_distance"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   pgid neighbor_pgid distance_km weight</span></span>
 <span><span class="co">#&gt; 1   20            19    96.79089    0.5</span></span>
@@ -241,7 +269,7 @@ focal cell sum to one.</p>
 to a data frame. If no weights are supplied, it uses a row-standardized
 queen neighborhood. Time columns isolate periods, preventing values from
 one year from leaking into another.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  pgid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">20</span><span class="op">:</span><span class="fl">25</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span>
@@ -276,7 +304,7 @@ one year from leaking into another.</p>
 <p><code><a href="../reference/pg_distance.html">pg_distance()</a></code> supports paired comparisons and all
 source-destination combinations. <code><a href="../reference/pg_nearest.html">pg_nearest()</a></code> returns an
 ordered, deterministic nearest-cell table.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_distance.html">pg_distance</a></span><span class="op">(</span><span class="fl">20</span><span class="op">:</span><span class="fl">22</span>, <span class="fl">23</span><span class="op">:</span><span class="fl">25</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   from_pgid to_pgid distance_km</span></span>
 <span><span class="co">#&gt; 1        20      23    287.4533</span></span>
@@ -313,7 +341,7 @@ ordered, deterministic nearest-cell table.</p>
 <p><code><a href="../reference/pg_buffer_summary.html">pg_buffer_summary()</a></code> calculates a sum, mean, count,
 minimum, or maximum over cells within a radius. The focal cell is
 included by default, and time columns again keep periods separate.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_buffer_summary.html">pg_buffer_summary</a></span><span class="op">(</span></span>
 <span>  <span class="va">panel</span>,</span>
 <span>  value <span class="op">=</span> <span class="st">"events"</span>,</span>

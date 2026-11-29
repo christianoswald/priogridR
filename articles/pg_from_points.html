@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting point and event data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/pg_from_points.Rmd" class="external-link"><code>vignettes/pg_from_points.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_points.Rmd" class="external-link"><code>vignettes/pg_from_points.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_points.Rmd</code></div>
     </div>
 
@@ -162,13 +162,44 @@ example by event type. Grouped results support
 <span>  longitude <span class="op">=</span> <span class="st">"longitude"</span>,</span>
 <span>  latitude <span class="op">=</span> <span class="st">"latitude"</span>,</span>
 <span>  aggregation <span class="op">=</span> <span class="st">"count"</span>,</span>
+<span>  time_column <span class="op">=</span> <span class="st">"event_date"</span>,</span>
 <span>  group_columns <span class="op">=</span> <span class="st">"event_type"</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">counts_by_type</span></span>
+<span><span class="co">#&gt;   pgid measurement_date event_type event_count</span></span>
+<span><span class="co">#&gt; 1  524       2020-12-31          A           2</span></span>
+<span><span class="co">#&gt; 2  561       2021-12-31          B           2</span></span></code></pre></div>
 <p>With <code>keep_empty = TRUE</code>, unobserved cells receive zero
 only for <code>count</code>, <code>presence</code>, and
 <code>sum</code>. Missing means, minima, and maxima remain missing
 because zero would have a different substantive meaning.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">complete_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_points.html">pg_from_points</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="va">events</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"event_count"</span>,</span>
+<span>  longitude <span class="op">=</span> <span class="st">"longitude"</span>,</span>
+<span>  latitude <span class="op">=</span> <span class="st">"latitude"</span>,</span>
+<span>  aggregation <span class="op">=</span> <span class="st">"count"</span>,</span>
+<span>  time_column <span class="op">=</span> <span class="st">"event_date"</span>,</span>
+<span>  keep_empty <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">complete_counts</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pgid measurement_date event_count</span></span>
+<span><span class="co">#&gt; 1  524       2020-12-31           2</span></span>
+<span><span class="co">#&gt; 2  561       2021-12-31           2</span></span>
+<span><span class="co">#&gt; 3  613       2020-12-31           0</span></span>
+<span><span class="co">#&gt; 4  614       2020-12-31           0</span></span>
+<span><span class="co">#&gt; 5  615       2020-12-31           0</span></span>
+<span><span class="co">#&gt; 6  616       2020-12-31           0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">complete_counts</span><span class="op">$</span><span class="va">measurement_date</span>, <span class="va">complete_counts</span><span class="op">$</span><span class="va">event_count</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             </span></span>
+<span><span class="co">#&gt;              FALSE TRUE</span></span>
+<span><span class="co">#&gt;   2020-12-31     1  647</span></span>
+<span><span class="co">#&gt;   2021-12-31     1  647</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="spatial-inputs-and-output">Spatial inputs and output<a class="anchor" aria-label="anchor" href="#spatial-inputs-and-output"></a>
@@ -178,13 +209,14 @@ because zero would have a different substantive meaning.</p>
 <code>latitude</code>, and <code>input_crs</code>. Set
 <code>return = "result"</code> when both tabular and raster
 representations plus metadata are useful.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_points.html">pg_from_points</a></span><span class="op">(</span></span>
 <span>  <span class="va">events</span>,</span>
 <span>  variable <span class="op">=</span> <span class="st">"event_count"</span>,</span>
 <span>  longitude <span class="op">=</span> <span class="st">"longitude"</span>,</span>
 <span>  latitude <span class="op">=</span> <span class="st">"latitude"</span>,</span>
 <span>  aggregation <span class="op">=</span> <span class="st">"count"</span>,</span>
+<span>  time_column <span class="op">=</span> <span class="st">"event_date"</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"result"</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
 <span><span class="op">)</span></span>

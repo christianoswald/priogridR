@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Grid identifiers and neighborhoods</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/grid-utilities.Rmd" class="external-link"><code>vignettes/grid-utilities.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/grid-utilities.Rmd" class="external-link"><code>vignettes/grid-utilities.Rmd</code></a></small>
       <div class="d-none name"><code>grid-utilities.Rmd</code></div>
     </div>
 
@@ -119,6 +119,41 @@ wrap across either pole.</p>
 <span><span class="co">#&gt; [1] 5 6 2</span></span></code></pre></div>
 <p>Set <code>wrap_longitude = FALSE</code> for regional grids whose
 eastern and western edges should not be treated as adjacent.</p>
+<p>The identifier vectors become easier to interpret when displayed on
+their grid. Here, the focal cell is separated from its queen neighbors
+and all other cells.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">display_config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
+<span>  nrow <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">neighbor_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_neighbors.html">pg_neighbors</a></span><span class="op">(</span></span>
+<span>  <span class="fl">6</span>,</span>
+<span>  nrow <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  wrap_longitude <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">neighborhood</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  pgid <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
+<span>  relationship <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span> <span class="op">==</span> <span class="fl">6</span>, <span class="st">"focal"</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">neighbor_ids</span>, <span class="st">"neighbor"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"other"</span>, <span class="st">"neighbor"</span>, <span class="st">"focal"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/pg_plot.html">pg_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">neighborhood</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"relationship"</span>,</span>
+<span>  border_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">display_config</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Queen neighborhood of cell 6"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="grid-utilities_files/figure-html/neighborhood-map-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
 <h2 id="connect-ids-to-locations">Connect IDs to locations<a class="anchor" aria-label="anchor" href="#connect-ids-to-locations"></a>
@@ -126,7 +161,7 @@ eastern and western edges should not be treated as adjacent.</p>
 <p>For configured grids, <code><a href="../reference/pg_coords_from_id.html">pg_coords_from_id()</a></code> and
 <code><a href="../reference/pg_geometry.html">pg_geometry()</a></code> translate these abstract identifiers into
 centre coordinates or spatial features.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">18</span>, ncol <span class="op">=</span> <span class="fl">36</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting raster data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/pg_from_raster.Rmd" class="external-link"><code>vignettes/pg_from_raster.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_raster.Rmd" class="external-link"><code>vignettes/pg_from_raster.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_raster.Rmd</code></div>
     </div>
 
@@ -104,15 +104,20 @@ setting.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">temperature</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span></span>
-<span>  nrows <span class="op">=</span> <span class="fl">18</span>,</span>
-<span>  ncols <span class="op">=</span> <span class="fl">36</span>,</span>
+<span>  nrows <span class="op">=</span> <span class="fl">36</span>,</span>
+<span>  ncols <span class="op">=</span> <span class="fl">72</span>,</span>
 <span>  xmin <span class="op">=</span> <span class="op">-</span><span class="fl">180</span>,</span>
 <span>  xmax <span class="op">=</span> <span class="fl">180</span>,</span>
 <span>  ymin <span class="op">=</span> <span class="op">-</span><span class="fl">90</span>,</span>
 <span>  ymax <span class="op">=</span> <span class="fl">90</span>,</span>
 <span>  crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">temperature</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncell</a></span><span class="op">(</span><span class="va">temperature</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">10</span></span></code></pre></div>
+<span><span class="va">source_xy</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/xyCellFrom.html" class="external-link">xyFromCell</a></span><span class="op">(</span></span>
+<span>  <span class="va">temperature</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncell</a></span><span class="op">(</span><span class="va">temperature</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">temperature</span><span class="op">)</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fl">28</span> <span class="op">-</span> <span class="fl">0.22</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">source_xy</span><span class="op">[</span>, <span class="st">"y"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.015</span> <span class="op">*</span> <span class="va">source_xy</span><span class="op">[</span>, <span class="st">"x"</span><span class="op">]</span></span></code></pre></div>
 <p>Convert the raster and request tabular output:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">temperature_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_raster.html">pg_from_raster</a></span><span class="op">(</span></span>
@@ -128,6 +133,9 @@ setting.</p>
 <div class="section level2">
 <h2 id="choosing-an-aggregation-rule">Choosing an aggregation rule<a class="anchor" aria-label="anchor" href="#choosing-an-aggregation-rule"></a>
 </h2>
+<p>The source raster above has four times as many cells as the target
+grid, so the conversion genuinely aggregates a finer surface rather than
+simply renaming already aligned cells.</p>
 <p>Available rules are <code>sum</code>, <code>mean</code>,
 <code>min</code>, <code>max</code>, <code>median</code>, and
 <code>modal</code>. Choose the rule based on the variable’s meaning:</p>
@@ -140,10 +148,16 @@ source cells;</li>
 <li>use minima, maxima, or medians only when those summaries answer the
 research question.</li>
 </ul>
+<p><code>sum</code> is appropriate only when source-cell values are
+additive quantities. Summing a density, rate, or per-area measurement
+generally does not produce a meaningful target-cell value, and unequal
+source-cell areas may require an explicit area-weighted workflow.</p>
 <p>When the source raster is coarser than the target grid,
 <code>disagg_method</code> controls interpolation. Nearest-neighbor
-interpolation is appropriate for categories, while bilinear or cubic
-interpolation may suit continuous data.</p>
+interpolation is appropriate for categories. Bilinear or cubic
+interpolation may suit a continuous surface, but both introduce values
+that were not directly observed and should be treated as analytical
+choices.</p>
 </div>
 <div class="section level2">
 <h2 id="multiple-layers-and-time">Multiple layers and time<a class="anchor" aria-label="anchor" href="#multiple-layers-and-time"></a>

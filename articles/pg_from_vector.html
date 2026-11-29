@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting vector data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/pg_from_vector.Rmd" class="external-link"><code>vignettes/pg_from_vector.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_vector.Rmd" class="external-link"><code>vignettes/pg_from_vector.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_vector.Rmd</code></div>
     </div>
 
@@ -89,6 +89,7 @@ available aggregation rules depend on that type.</p>
 <code class="sourceCode R"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
 <span>  nrow <span class="op">=</span> <span class="fl">18</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="fl">36</span>,</span>
+<span>  temporal_resolution <span class="op">=</span> <span class="st">"1 year"</span>,</span>
 <span>  start_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-12-31"</span><span class="op">)</span>,</span>
 <span>  end_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-12-31"</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -102,7 +103,13 @@ minima, and maxima. For coordinate tables, <code><a href="../reference/pg_from_p
 is usually more convenient.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">points</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10.5</span>, <span class="fl">20</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50.5</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>    event_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
+<span>    event_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2020-03-01"</span>, <span class="st">"2020-07-15"</span>, <span class="st">"2021-02-01"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10.5</span>, <span class="fl">20</span><span class="op">)</span>,</span>
+<span>    y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50.5</span>, <span class="fl">60</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
 <span>  coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span>
 <span>  crs <span class="op">=</span> <span class="fl">4326</span></span>
 <span><span class="op">)</span></span>
@@ -113,7 +120,13 @@ is usually more convenient.</p>
 <span>  value <span class="op">=</span> <span class="st">"value"</span>,</span>
 <span>  aggregation <span class="op">=</span> <span class="st">"sum"</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">point_totals</span></span>
+<span><span class="co">#&gt;   pgid point_total</span></span>
+<span><span class="co">#&gt; 1  488           2</span></span>
+<span><span class="co">#&gt; 2  524           3</span></span>
+<span><span class="co">#&gt; 3  525           5</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="lines">Lines<a class="anchor" aria-label="anchor" href="#lines"></a>
@@ -186,6 +199,24 @@ limits output to <code>return = "data"</code>.</p>
 <p>Area and length calculations on longitude/latitude geometries require
 the s2 engine. The package stops with an informative error rather than
 silently using planar degree-based measurements.</p>
+<p>Length outputs are measured in metres, polygon area outputs in square
+metres, and coverage is a unitless share of a target cell. A grouped
+temporal point summary can be requested explicitly:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">point_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_vector.html">pg_from_vector</a></span><span class="op">(</span></span>
+<span>  <span class="va">points</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"point_count"</span>,</span>
+<span>  aggregation <span class="op">=</span> <span class="st">"count"</span>,</span>
+<span>  time_column <span class="op">=</span> <span class="st">"event_date"</span>,</span>
+<span>  group_columns <span class="op">=</span> <span class="st">"event_type"</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">point_counts</span></span>
+<span><span class="co">#&gt;   pgid measurement_date event_type point_count</span></span>
+<span><span class="co">#&gt; 1  488       2020-12-31          A           1</span></span>
+<span><span class="co">#&gt; 2  524       2020-12-31          A           1</span></span>
+<span><span class="co">#&gt; 3  525       2021-12-31          B           1</span></span></code></pre></div>
 <p>See <code><a href="../articles/pg_from_table.html">vignette("pg_from_table", package = "priogridR")</a></code>
 when values are stored in a separate table indexed by polygon
 identifiers.</p>

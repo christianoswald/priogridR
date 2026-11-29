@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Getting started with priogridR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.0/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
@@ -84,58 +84,101 @@ configuration, and core raster alignment to the official
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/christianoswald/priogridR" class="external-link">priogridR</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="grid-identifiers">Grid identifiers<a class="anchor" aria-label="anchor" href="#grid-identifiers"></a>
+<h2 id="configure-a-grid">Configure a grid<a class="anchor" aria-label="anchor" href="#configure-a-grid"></a>
 </h2>
-<p>PRIO-GRID identifiers start in the south-western cell and increase
-eastward, then northward. The matrix returned by
-<code><a href="../reference/pg_create_indices.html">pg_create_indices()</a></code> is displayed with the northernmost row
-first:</p>
+<p>Every spatial operation uses a <code><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">priogrid::pg_config()</a></code>
+object. This vignette uses a coarse global grid so that the complete
+workflow is quick to render and the cells remain visible on the map.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_create_indices.html">pg_create_indices</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">3</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
-<span><span class="co">#&gt; [1,]    7    8    9</span></span>
-<span><span class="co">#&gt; [2,]    4    5    6</span></span>
-<span><span class="co">#&gt; [3,]    1    2    3</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
+<span>  nrow <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>PRIO-GRID identifiers start in the south-western cell and increase
+eastward, then northward. Coordinate pairs can be assigned to cells, and
+cell centres can be recovered from their identifiers.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  place <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"west"</span>, <span class="st">"central"</span>, <span class="st">"east"</span><span class="op">)</span>,</span>
+<span>  longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">75</span>, <span class="fl">15</span>, <span class="fl">105</span><span class="op">)</span>,</span>
+<span>  latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">45</span>, <span class="op">-</span><span class="fl">15</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">locations</span><span class="op">$</span><span class="va">pgid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_id_from_coords.html">pg_id_from_coords</a></span><span class="op">(</span></span>
+<span>  <span class="va">locations</span><span class="op">$</span><span class="va">longitude</span>,</span>
+<span>  <span class="va">locations</span><span class="op">$</span><span class="va">latitude</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">locations</span></span>
+<span><span class="co">#&gt;     place longitude latitude pgid</span></span>
+<span><span class="co">#&gt; 1    west       -75       15   40</span></span>
+<span><span class="co">#&gt; 2 central        15       45   55</span></span>
+<span><span class="co">#&gt; 3    east       105      -15   34</span></span>
+<span><span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="va">locations</span><span class="op">$</span><span class="va">pgid</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pgid xcoord ycoord</span></span>
+<span><span class="co">#&gt; 1   40    -75     15</span></span>
+<span><span class="co">#&gt; 2   55     15     45</span></span>
+<span><span class="co">#&gt; 3   34    105    -15</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="neighboring-cells">Neighboring cells<a class="anchor" aria-label="anchor" href="#neighboring-cells"></a>
+<h2 id="create-and-inspect-cell-level-data">Create and inspect cell-level data<a class="anchor" aria-label="anchor" href="#create-and-inspect-cell-level-data"></a>
 </h2>
-<p><code><a href="../reference/pg_neighbors.html">pg_neighbors()</a></code> returns queen-contiguity neighbors: cells
-sharing an edge or corner. Longitude wraps across the antimeridian by
-default, while latitude does not wrap across the poles.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_neighbors.html">pg_neighbors</a></span><span class="op">(</span><span class="fl">5</span>, nrow <span class="op">=</span> <span class="fl">3</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7 8 9 4 6 1 2 3</span></span>
-<span><span class="fu"><a href="../reference/pg_neighbors.html">pg_neighbors</a></span><span class="op">(</span><span class="fl">1</span>, nrow <span class="op">=</span> <span class="fl">3</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 6 4 5 3 2</span></span></code></pre></div>
-<p>For a grid that should not wrap longitudinally, use:</p>
+<p>The following synthetic surface gives every configured cell an
+observed value. It has no substantive interpretation; its smooth
+geographic pattern is designed to make the mapping example easy to
+read.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_neighbors.html">pg_neighbors</a></span><span class="op">(</span></span>
-<span>  <span class="fl">1</span>,</span>
-<span>  nrow <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  ncol <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  wrap_longitude <span class="op">=</span> <span class="cn">FALSE</span></span>
+<code class="sourceCode R"><span><span class="va">cell_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">72</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">cell_data</span><span class="op">$</span><span class="va">exposure</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span>
+<span>  <span class="va">cell_data</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">+</span> <span class="fl">0.18</span> <span class="op">*</span> <span class="va">xcoord</span> <span class="op">-</span> <span class="fl">0.12</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ycoord</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 4 5 2</span></span></code></pre></div>
+<span></span>
+<span><span class="fu"><a href="../reference/pg_validate_data.html">pg_validate_data</a></span><span class="op">(</span><span class="va">cell_data</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="co">#&gt; PRIO-GRID validation: valid</span></span>
+<span><span class="co">#&gt; Rows: 72; observed cells: 72</span></span>
+<span><span class="co">#&gt; No issues detected.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cell_data</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pgid xcoord ycoord exposure</span></span>
+<span><span class="co">#&gt; 1    1   -165    -75     11.3</span></span>
+<span><span class="co">#&gt; 2    2   -135    -75     16.7</span></span>
+<span><span class="co">#&gt; 3    3   -105    -75     22.1</span></span>
+<span><span class="co">#&gt; 4    4    -75    -75     27.5</span></span>
+<span><span class="co">#&gt; 5    5    -45    -75     32.9</span></span>
+<span><span class="co">#&gt; 6    6    -15    -75     38.3</span></span></code></pre></div>
+<p>Use <code><a href="../reference/pg_neighbors.html">pg_neighbors()</a></code> for a quick vector of first-order
+queen neighbors. For reusable neighbor tables, weights, and spatial
+lags, see
+<code><a href="../articles/spatial-context.html">vignette("spatial-context", package = "priogridR")</a></code>.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_neighbors.html">pg_neighbors</a></span><span class="op">(</span></span>
+<span>  <span class="va">locations</span><span class="op">$</span><span class="va">pgid</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>  nrow <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  wrap_longitude <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 66 67 68 54 56 42 43 44</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="reproducible-data-paths">Reproducible data paths<a class="anchor" aria-label="anchor" href="#reproducible-data-paths"></a>
 </h2>
 <p><code><a href="../reference/pg_paths.html">pg_paths()</a></code> constructs conventional project paths without
 changing the working directory:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_paths.html">pg_paths</a></span><span class="op">(</span>root <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $root</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpcpOk9p"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/Rtmpvv1U2e"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $raw</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpcpOk9p/data/raw"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/Rtmpvv1U2e/data/raw"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $processed</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpcpOk9p/data/processed"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/Rtmpvv1U2e/data/processed"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $temporary</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpcpOk9p/data/temp"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "/tmp/Rtmpvv1U2e/data/temp"</span></span></code></pre></div>
 <p>Pass <code>create = TRUE</code> when the directories should be
 created.</p>
 </div>
@@ -155,18 +198,31 @@ raster outputs. See the conversion-workflows vignette for
 format-specific examples.</p>
 </div>
 <div class="section level2">
-<h2 id="plot-styling">Plot styling<a class="anchor" aria-label="anchor" href="#plot-styling"></a>
+<h2 id="map-and-customize-the-result">Map and customize the result<a class="anchor" aria-label="anchor" href="#map-and-customize-the-result"></a>
 </h2>
-<p><code><a href="../reference/pg_theme.html">pg_theme()</a></code> supplies a minimal map-oriented ggplot2
-theme:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span></span>
-<span>  <span class="va">mtcars</span>,</span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">hp</span>, y <span class="op">=</span> <span class="va">mpg</span><span class="op">)</span></span>
+<p><code><a href="../reference/pg_plot.html">pg_plot()</a></code> joins cell-level values to configured
+polygons. It returns an ordinary <code>ggplot2</code> object, so titles,
+labels, captions, and theme components can be added directly.
+<code><a href="../reference/pg_theme.html">pg_theme()</a></code> supplies the map-oriented default theme.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_plot.html">pg_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">cell_data</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"exposure"</span>,</span>
+<span>  border_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/theme-1.png" class="r-plt" alt="" width="480"></p>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Synthetic cell-level exposure"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"A complete coarse PRIO-GRID example"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"Exposure"</span>,</span>
+<span>    caption <span class="op">=</span> <span class="st">"Synthetic values for illustration only"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/map-1.png" class="r-plt" alt="" width="672"></p>
+<p>The next steps depend on the source data. See the
+conversion-workflows vignette to choose a converter, and the
+reproducible-workflows vignette for metadata, coverage, missingness,
+compatibility, comparison, and export.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

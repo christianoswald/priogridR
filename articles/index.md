@@ -41,6 +41,9 @@
 - [Reproducible PRIO-GRID
   workflows](https://christianoswald.github.io/priogridR/articles/reproducible-workflows.md):
 
+  Inspect, diagnose, combine, compare, transform, and export PRIO-GRID
+  data in an explicit reproducible workflow.
+
 - [Results, output, and
   visualization](https://christianoswald.github.io/priogridR/articles/results-output-visualization.md):
 

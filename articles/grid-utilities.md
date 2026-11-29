@@ -61,6 +61,46 @@ pg_neighbors(1, nrow = 3, ncol = 4, wrap_longitude = FALSE)
 Set `wrap_longitude = FALSE` for regional grids whose eastern and
 western edges should not be treated as adjacent.
 
+The identifier vectors become easier to interpret when displayed on
+their grid. Here, the focal cell is separated from its queen neighbors
+and all other cells.
+
+``` r
+
+display_config <- priogrid::pg_config(
+  nrow = 3,
+  ncol = 4,
+  verbose = FALSE
+)
+neighbor_ids <- pg_neighbors(
+  6,
+  nrow = 3,
+  ncol = 4,
+  wrap_longitude = FALSE
+)
+neighborhood <- data.frame(
+  pgid = 1:12,
+  relationship = factor(
+    ifelse(1:12 == 6, "focal", ifelse(1:12 %in% neighbor_ids, "neighbor", "other")),
+    levels = c("other", "neighbor", "focal")
+  )
+)
+
+pg_plot(
+  neighborhood,
+  variable = "relationship",
+  border_color = "white",
+  config = display_config
+) +
+  ggplot2::labs(
+    title = "Queen neighborhood of cell 6",
+    fill = NULL
+  ) +
+  pg_theme(legend.position = "bottom")
+```
+
+![](grid-utilities_files/figure-html/neighborhood-map-1.png)
+
 ## Connect IDs to locations
 
 For configured grids,

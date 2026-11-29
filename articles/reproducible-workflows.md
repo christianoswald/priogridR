@@ -151,11 +151,14 @@ directly to temporal, spatial, plotting, and output functions.
 
 analysis_data <- pg_temporal_lag(
   analysis_data,
-  variable = "temperature",
+  value = "temperature",
   time = "year"
 )
 
-pg_write_result(analysis_data, "analysis-data.parquet")
+output_file <- file.path(tempdir(), "analysis-data.rds")
+pg_write_result(analysis_data, output_file, overwrite = TRUE)
+file.exists(output_file)
+#> [1] TRUE
 ```
 
 For a reproducible analysis, record the input data release, grid

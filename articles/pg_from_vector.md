@@ -17,6 +17,7 @@ default, and the available aggregation rules depend on that type.
 config <- priogrid::pg_config(
   nrow = 18,
   ncol = 36,
+  temporal_resolution = "1 year",
   start_date = as.Date("2020-12-31"),
   end_date = as.Date("2021-12-31"),
   verbose = FALSE
@@ -33,7 +34,13 @@ is usually more convenient.
 ``` r
 
 points <- sf::st_as_sf(
-  data.frame(value = c(2, 3, 5), x = c(10, 10.5, 20), y = c(50, 50.5, 60)),
+  data.frame(
+    value = c(2, 3, 5),
+    event_type = c("A", "A", "B"),
+    event_date = as.Date(c("2020-03-01", "2020-07-15", "2021-02-01")),
+    x = c(10, 10.5, 20),
+    y = c(50, 50.5, 60)
+  ),
   coords = c("x", "y"),
   crs = 4326
 )
@@ -45,6 +52,12 @@ point_totals <- pg_from_vector(
   aggregation = "sum",
   config = config
 )
+
+point_totals
+#>   pgid point_total
+#> 1  488           2
+#> 2  524           3
+#> 3  525           5
 ```
 
 ## Lines
@@ -123,6 +136,28 @@ maps a feature-level date column to configured intervals.
 Area and length calculations on longitude/latitude geometries require
 the s2 engine. The package stops with an informative error rather than
 silently using planar degree-based measurements.
+
+Length outputs are measured in metres, polygon area outputs in square
+metres, and coverage is a unitless share of a target cell. A grouped
+temporal point summary can be requested explicitly:
+
+``` r
+
+point_counts <- pg_from_vector(
+  points,
+  variable = "point_count",
+  aggregation = "count",
+  time_column = "event_date",
+  group_columns = "event_type",
+  config = config
+)
+
+point_counts
+#>   pgid measurement_date event_type point_count
+#> 1  488       2020-12-31          A           1
+#> 2  524       2020-12-31          A           1
+#> 3  525       2021-12-31          B           1
+```
 
 See
 [`vignette("pg_from_table", package = "priogridR")`](https://christianoswald.github.io/priogridR/articles/pg_from_table.md)
