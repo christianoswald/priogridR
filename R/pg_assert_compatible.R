@@ -27,11 +27,38 @@ pg_assert_compatible <- function(...,
     stop("`check` must contain unique values from: grid, crs, time, keys.", call. = FALSE)
   }
   metadata <- lapply(objects, pg_metadata, config = config, id = id, time = time)
+  problems <- pg_compatibility_problems(metadata, check)
+  if ("keys" %in% check) {
+    key_classes <- list()
+    for (object in objects) {
+      if (is.data.frame(object) || inherits(object, "pg_result")) {
+        data <- pg_data_component(object)
+        keys <- pg_key_frame(data, id, time %||% pg_detect_time_column(data))
+        key_classes[[length(key_classes) + 1L]] <- lapply(keys, class)
+        if (anyDuplicated(keys)) problems <- c(problems, "Duplicate keys prevent compatibility.")
+      }
+    }
+    if (length(key_classes) > 1L &&
+        !all(vapply(key_classes[-1L], identical, logical(1), key_classes[[1L]]))) {
+      problems <- c(problems, "Key columns have different classes or names.")
+    }
+  }
+  if (length(problems)) {
+    stop("PRIO-GRID objects are not compatible:\n- ",
+         paste(unique(problems), collapse = "\n- "), call. = FALSE)
+  }
+  invisible(structure(
+    list(compatible = TRUE, checks = check, problems = character(), metadata = metadata),
+    class = "pg_compatibility"
+  ))
+}
+
+pg_compatibility_problems <- function(metadata, check) {
   problems <- character()
-  reference <- metadata[[1L]]
-  for (i in seq_along(metadata)[-1L]) {
-    current <- metadata[[i]]
-    label <- paste0("object 1 and object ", i)
+  for (pair in utils::combn(seq_along(metadata), 2L, simplify = FALSE)) {
+    reference <- metadata[[pair[1L]]]
+    current <- metadata[[pair[2L]]]
+    label <- paste0("object ", pair[1L], " and object ", pair[2L])
     if ("grid" %in% check) {
       if (is.null(reference$grid) || is.null(current$grid)) {
         problems <- c(problems, paste0("Grid compatibility cannot be established for ", label, "."))
@@ -51,29 +78,11 @@ pg_assert_compatible <- function(...,
       if (!identical(is.null(a$column), is.null(b$column))) {
         problems <- c(problems, paste0("One of ", label, " is temporal and the other is static."))
       } else if (!is.null(a$column) && (!identical(a$class, b$class) ||
-                                        (!is.null(a$spacing) && !is.null(b$spacing) && !isTRUE(all.equal(a$spacing, b$spacing))))) {
-        problems <- c(problems, paste0("Temporal classes or spacing differ between ", label, "."))
-      }
-    }
-    if ("keys" %in% check && all(vapply(objects[c(1L, i)], function(z) is.data.frame(z) || inherits(z, "pg_result"), logical(1)))) {
-      a <- pg_data_component(objects[[1L]]); b <- pg_data_component(objects[[i]])
-      validate_columns(a, c(id, time)); validate_columns(b, c(id, time))
-      for (column in c(id, time)) {
-        if (!identical(class(a[[column]]), class(b[[column]]))) {
-          problems <- c(problems, paste0("Key column `", column, "` has different classes between ", label, "."))
-        }
-      }
-      if (anyDuplicated(a[c(id, time)]) || anyDuplicated(b[c(id, time)])) {
-        problems <- c(problems, paste0("Duplicate keys prevent compatibility between ", label, "."))
+                                        (!is.null(a$resolution) && !is.null(b$resolution) && !identical(a$resolution, b$resolution)))) {
+        problems <- c(problems, paste0("Temporal classes or declared resolutions differ between ", label, "."))
       }
     }
   }
-  report <- structure(list(compatible = !length(problems), checks = check,
-                           problems = unique(problems), metadata = metadata),
-                      class = "pg_compatibility")
-  if (length(problems)) {
-    stop("PRIO-GRID objects are not compatible:\n- ", paste(unique(problems), collapse = "\n- "), call. = FALSE)
-  }
-  invisible(report)
+  unique(problems)
 }
 

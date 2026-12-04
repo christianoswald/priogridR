@@ -63,8 +63,8 @@ pg_join <- function(
   y_marker <- unique_helper_name(x_key, ".pg_y_match")
   x_check <- x_key
   y_check <- y_key
-  x_check[[x_marker]] <- TRUE
-  y_check[[y_marker]] <- TRUE
+  x_check[[x_marker]] <- rep(TRUE, nrow(x_check))
+  y_check[[y_marker]] <- rep(TRUE, nrow(y_check))
   key_check <- merge(x_check, y_check, by = by, all = TRUE, sort = FALSE)
   unmatched_x <- sum(is.na(key_check[[y_marker]]))
   unmatched_y <- sum(is.na(key_check[[x_marker]]))

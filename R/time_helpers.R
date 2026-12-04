@@ -16,6 +16,9 @@ normalize_pg_time <- function(
     return(as.Date(time))
   }
   if (is.numeric(time) || is.integer(time)) {
+    if (any(!is.finite(time) | time != trunc(time) | time < 1 | time > 9999)) {
+      stop("Numeric `time` must contain whole years from 1 to 9999.", call. = FALSE)
+    }
     years <- as.integer(time)
     month_day <- format(config$start_date, "%m-%d")
     result <- as.Date(sprintf("%04d-%s", years, month_day))

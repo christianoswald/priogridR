@@ -58,19 +58,20 @@ pg_coords_from_id(locations$pgid, config = config)
 
 ## Create and inspect cell-level data
 
-The following synthetic surface gives every configured cell an observed
-value. It has no substantive interpretation; its smooth geographic pattern is
-designed to make the mapping example easy to read.
+Treat the locations as synthetic event records. Repeat one location to see
+that two records in the same cell become one row with a count of two.
+We leave unrepresented cells missing because this input does not establish
+where monitoring took place.
 
-```{r surface}
-cell_data <- pg_coords_from_id(1:72, config = config)
-cell_data$exposure <- with(
-  cell_data,
-  round(50 + 0.18 * xcoord - 0.12 * abs(ycoord), 1)
+```{r event-counts}
+events <- locations[c(1, 2, 2, 3), c("longitude", "latitude")]
+cell_data <- pg_from_points(
+  events, "event_count", longitude = "longitude", latitude = "latitude",
+  aggregation = "count", config = config
 )
-
 pg_validate_data(cell_data, config = config)
-head(cell_data)
+cell_data
+sum(cell_data$event_count) == nrow(events)
 ```
 
 Use `pg_neighbors()` for a quick vector of first-order queen neighbors. For
@@ -118,15 +119,15 @@ can be added directly. `pg_theme()` supplies the map-oriented default theme.
 ```{r map, fig.width=7, fig.height=4}
 pg_plot(
   cell_data,
-  variable = "exposure",
+  variable = "event_count",
   border_color = "white",
   config = config
 ) +
   ggplot2::labs(
-    title = "Synthetic cell-level exposure",
-    subtitle = "A complete coarse PRIO-GRID example",
-    fill = "Exposure",
-    caption = "Synthetic values for illustration only"
+    title = "From event records to grid-cell counts",
+    subtitle = "Grey cells have no count in the output",
+    fill = "Records",
+    caption = "Synthetic events on a coarse illustrative grid"
   ) +
   pg_theme(legend.position = "bottom")
 ```

@@ -10,7 +10,7 @@ pg_bind(
   id = "pgid",
   time = NULL,
   conflict = c("error", "first", "last"),
-  config = priogrid::pg_current_config()
+  config = NULL
 )
 }
 \arguments{
@@ -24,7 +24,8 @@ pg_bind(
 
 \item{conflict}{Handling of duplicate keys or conflicting shared variables.}
 
-\item{config}{PRIO-GRID configuration used for compatibility checks.}
+\item{config}{Fallback PRIO-GRID configuration for inputs without a stored
+grid. Supply it when binding ordinary tables without grid metadata.}
 }
 \value{
 A data frame with combination metadata attached.

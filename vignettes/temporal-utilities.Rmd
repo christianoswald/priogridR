@@ -112,6 +112,15 @@ elapsed[c("pgid", "year", "onset", "onset_time_since")]
 For irregularly spaced `Date` or `POSIXt` observations, use `units = "days"`
 to calculate elapsed calendar days.
 
+```{r elapsed-days}
+visits <- data.frame(pgid = 1L, date = as.Date("2020-01-01") + c(0, 3, 10),
+                     event = c(TRUE, FALSE, FALSE))
+visits <- pg_time_since(visits, "event", time = "date", name = "visits_since",
+                        config = config)
+pg_time_since(visits, "event", time = "date", units = "days",
+              name = "days_since", config = config)
+```
+
 ## Row-based versus calendar-complete periods
 
 Shifts and rolling windows are deliberately row based. If a cell has records
@@ -133,9 +142,15 @@ complete <- pg_complete_panel(
   config = config
 )
 
-pg_temporal_lag(
-  complete, value = "events", time = "year", config = config
+row_lag <- pg_temporal_lag(incomplete, "events", time = "year",
+                           name = "previous_observation", config = config)
+calendar_lag <- pg_temporal_lag(complete, "events", time = "year",
+                                name = "previous_year", config = config)
+lag_comparison <- pg_join(
+  calendar_lag, row_lag[c("pgid", "year", "previous_observation")],
+  by = c("pgid", "year")
 )
+lag_comparison[lag_comparison$pgid == 1, ]
 ```
 
 The introduced row retains a missing value unless a substantively justified

@@ -9,7 +9,7 @@ pg_coverage(
   id = "pgid",
   time = NULL,
   variables = NULL,
-  config = priogrid::pg_current_config(),
+  config = pg_stored_config(x) \%||\% priogrid::pg_current_config(),
   reference_ids = NULL,
   reference_time = NULL,
   by = c("overall", "cell", "time", "variable")
@@ -33,8 +33,10 @@ pg_coverage(
 \item{by}{Summary dimension.}
 }
 \value{
-A data frame with expected, present, structurally absent, outside,
-and observed-missing counts.
+A data frame with expected, present, structurally absent,
+outside-reference, incomplete-key, and in-reference missing-value counts.
+Grouped summaries attach an \code{unassigned_rows} count for excluded rows
+that cannot be assigned to a reference group.
 }
 \description{
 Distinguishes structurally absent keys from present rows containing missing

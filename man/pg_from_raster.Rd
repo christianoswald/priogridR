@@ -27,7 +27,8 @@ pg_from_raster(
 \item{aggregation}{Spatial aggregation passed as \code{agg_fun} to
 \code{\link[priogrid:robust_transformation]{priogrid::robust_transformation()}}.}
 
-\item{time}{Optional date or year for each raster layer.}
+\item{time}{Optional date or year for each raster layer. Dates must map to
+distinct configured intervals and are represented by their interval ends.}
 
 \item{layer}{Optional layer selection passed to \code{[[}.}
 

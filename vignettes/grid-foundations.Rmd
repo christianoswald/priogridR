@@ -75,8 +75,8 @@ panel keys, and—when requested—absent cell-time combinations.
 ```{r validation}
 observations <- data.frame(
   pgid = cells,
-  year = rep(2020L, length(cells)),
-  events = c(3L, 1L, 4L, 2L)
+  year = c(2020L, 2020L, 2020L, 2021L),
+  events = c(3L, 1L, 4L, NA_integer_)
 )
 
 pg_validate_data(
@@ -88,7 +88,9 @@ pg_validate_data(
 
 `pg_complete_panel()` makes missing combinations explicit. Fill values are
 applied only to rows created by the function; existing `NA` values are left
-unchanged.
+unchanged. Here we assume all four cells were monitored in both years and
+absent rows mean no events were recorded. The existing missing count in 2021
+stays missing. If coverage is unknown, omit `fill` instead.
 
 ```{r completion}
 panel <- pg_complete_panel(
@@ -121,29 +123,25 @@ panel
 ## Plot a variable
 
 `pg_plot()` creates a `ggplot2` map and returns it for further customization.
-For a legible illustration, the map below uses values for every cell rather
-than magnifying a handful of observations on an otherwise empty global grid.
+The map uses the 2021 slice of the panel you just completed.
 
 ```{r plot, fig.width=7, fig.height=3.5}
-map_data <- pg_coords_from_id(1:72, config = config)
-map_data$accessibility <- with(
-  map_data,
-  round(100 - 0.35 * abs(xcoord) - 0.25 * abs(ycoord), 1)
-)
-
 pg_plot(
-  map_data,
-  variable = "accessibility",
+  panel,
+  variable = "events",
+  time = "year",
+  time_value = 2021L,
   border_color = "white",
   config = config
 ) +
   ggplot2::labs(
-    title = "Synthetic accessibility by grid cell",
-    fill = "Accessibility",
+    title = "Completed event panel: 2021",
+    subtitle = "Only selected cells were in the monitoring frame",
+    fill = "Events",
     caption = "Synthetic values for illustration only"
   ) +
   pg_theme(legend.position = "bottom")
 ```
 
-Cells absent from the input would be drawn with the selected `na_color`.
-Those missing cells are distinct from observed cells whose value is zero.
+Cells outside the monitoring frame and the selected cell with an existing
+`NA` both use `na_color`. The inserted zero counts use the value scale.

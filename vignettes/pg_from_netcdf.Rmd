@@ -85,6 +85,32 @@ head(precipitation_pg)
 
 ## Reading a NetCDF file
 
+To try file-based conversion offline, run this optional example in a fresh R
+session with a temporary `priogrid` working directory. Creating this fixture
+requires NetCDF write support and the `ncdf4` package. This example is not run
+during the documentation build.
+
+```{r local-netcdf, eval=FALSE}
+raw_dir <- tempfile("priogrid-netcdf-")
+dir.create(raw_dir)
+priogrid::pg_set_rawfolder(raw_dir)
+dates <- as.Date(c("2020-12-31", "2021-12-31"))
+terra::time(precipitation) <- dates
+nc_file <- file.path(raw_dir, "precipitation.nc")
+terra::writeCDF(precipitation, nc_file, varname = "precipitation")
+terra::time(terra::rast(nc_file))
+
+inferred <- pg_from_netcdf(nc_file, "precipitation", aggregation = "mean",
+                           config = config)
+overridden <- pg_from_netcdf(nc_file, "precipitation", aggregation = "mean",
+                             time = dates, config = config)
+stopifnot(isTRUE(all.equal(inferred, overridden)))
+head(inferred)
+```
+
+Only override dates after verifying the file's metadata and source
+documentation; the example supplies the same dates to check equivalence.
+
 When a file contains one main variable, pass its path directly. This example
 assumes that the selected variable has two annual layers but does not have
 reliable time metadata, so the dates are supplied explicitly:
@@ -120,7 +146,9 @@ choosing `source_variable`.
 ## Time, layers, and missing values
 
 If valid time metadata are present, the function uses them automatically.
-Otherwise, supply one `time` value per selected layer. The `layer` argument can
+If the metadata are incomplete or not calendar dates, supply one explicit
+`time` value per selected layer. Dates must map to distinct configured periods;
+combine layers first if several observations belong to one period. The `layer` argument can
 select layers by position or name before time validation.
 
 NetCDF calendars and time encodings vary between providers. Inspect the layer

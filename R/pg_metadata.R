@@ -20,18 +20,20 @@ pg_metadata <- function(x, config = NULL, id = "pgid", time = NULL) {
   object_class <- class(x)[[1L]]
   if (inherits(x, "pg_result")) {
     stored <- x$metadata
-    if (is.null(config)) config <- stored$config
+    config <- stored$config %||% config
     data <- x$data
     raster <- x$raster
   } else if (inherits(x, "SpatRaster")) {
     data <- NULL
     raster <- x
+    config <- NULL
   } else if (inherits(x, "pg_config")) {
     config <- x
     data <- NULL
     raster <- NULL
   } else if (is.data.frame(x)) {
     stored <- attr(x, "pg_metadata", exact = TRUE)
+    config <- stored$config %||% config
     data <- x
     raster <- NULL
   } else {
@@ -65,6 +67,7 @@ pg_metadata <- function(x, config = NULL, id = "pgid", time = NULL) {
   } else {
     pg_time_metadata(data.frame())
   }
+  time_info$resolution <- config$temporal_resolution
   variables <- if (!is.null(data)) setdiff(names(data), c(id, time)) else if (!is.null(raster)) names(raster) else character()
   out <- list(
     schema_version = 1L,

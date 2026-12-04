@@ -29,7 +29,9 @@ pg_from_netcdf(
 
 \item{aggregation}{Spatial raster aggregation rule.}
 
-\item{time}{Optional explicit layer dates or years.}
+\item{time}{Optional explicit layer dates or years. If omitted, complete
+calendar-date metadata are used when available. Specify \code{time} explicitly
+for incomplete or non-calendar metadata.}
 
 \item{layer}{Optional layer selection passed to \code{[[}.}
 

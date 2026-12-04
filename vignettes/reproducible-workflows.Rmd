@@ -74,6 +74,19 @@ only for variables with meaningful structural zeros.
 `pg_assert_compatible()` checks grid, CRS, temporal, and key definitions.
 `pg_bind()` applies these safeguards before joining variables.
 
+First, check how the comparison behaves if the two sources declare different
+grids. Matching cell numbers alone is not enough:
+
+```{r incompatible}
+other_grid <- priogrid::pg_config(nrow = 3, ncol = 3, verbose = FALSE)
+pg_compare(climate, population, time = "year",
+           config_x = config, config_y = other_grid)$compatibility_error
+```
+
+For these fixtures, both source tables were actually constructed for the
+same grid. Supply that known configuration below. For real data on different
+grids, regrid first; do not make a check pass by relabeling the grid.
+
 ```{r combine}
 pg_assert_compatible(
   climate,
@@ -125,12 +138,23 @@ to temporal, spatial, plotting, and output functions.
 analysis_data <- pg_temporal_lag(
   analysis_data,
   value = "temperature",
-  time = "year"
+  time = "year",
+  config = config
 )
 
 output_file <- file.path(tempdir(), "analysis-data.rds")
 pg_write_result(analysis_data, output_file, overwrite = TRUE)
-file.exists(output_file)
+metadata_file <- file.path(tempdir(), "analysis-data-metadata.rds")
+metadata <- pg_metadata(analysis_data, config = config, time = "year")
+metadata$provenance$inputs <- c(climate = "synthetic-v1", population = "synthetic-v1")
+metadata$provenance$transformations <- c("Bind on pgid and year", "Within-cell row lag")
+saveRDS(metadata, metadata_file)
+
+stopifnot(
+  identical(readRDS(output_file), analysis_data),
+  identical(readRDS(metadata_file), metadata)
+)
+readRDS(metadata_file)
 ```
 
 For a reproducible analysis, record the input data release, grid configuration,

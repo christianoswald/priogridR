@@ -11,15 +11,17 @@
 #' @param reference_ids Optional explicit reference cell identifiers.
 #' @param reference_time Optional explicit reference periods.
 #' @param by Summary dimension.
-#' @return A data frame with expected, present, structurally absent, outside,
-#'   and observed-missing counts.
+#' @return A data frame with expected, present, structurally absent,
+#'   outside-reference, incomplete-key, and in-reference missing-value counts.
+#'   Grouped summaries attach an `unassigned_rows` count for excluded rows
+#'   that cannot be assigned to a reference group.
 #' @examples
 #' config <- priogrid::pg_config(nrow = 2, ncol = 3, verbose = FALSE)
 #' x <- data.frame(pgid = c(1, 3), value = c(1, NA))
 #' pg_coverage(x, config = config)
 #' @export
 pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
-                        config = priogrid::pg_current_config(),
+                        config = pg_stored_config(x) %||% priogrid::pg_current_config(),
                         reference_ids = NULL, reference_time = NULL,
                         by = c("overall", "cell", "time", "variable")) {
   by <- match.arg(by)
@@ -47,31 +49,36 @@ pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
     stop("`x` contains duplicate reference keys; summarize or resolve them first.",
          call. = FALSE)
   }
-  present_data <- unique(data[complete, keys, drop = FALSE])
-  in_reference <- present_data[[id]] %in% reference_ids
-  if (!is.null(time)) in_reference <- in_reference & present_data[[time]] %in% reference_time
-  outside <- sum(!in_reference)
-  present_data <- present_data[in_reference, , drop = FALSE]
+  in_reference <- complete & data[[id]] %in% reference_ids
+  if (!is.null(time)) in_reference <- in_reference & data[[time]] %in% reference_time
+  outside <- complete & !in_reference
+  present_data <- data[in_reference, , drop = FALSE]
   periods <- if (is.null(time)) 1L else length(reference_time)
   expected_total <- length(reference_ids) * periods
 
-  make_row <- function(expected, present, outside_reference = 0L, subset = data) {
-    missing <- if (length(variables) && nrow(subset)) sum(vapply(subset[variables], function(z) sum(is.na(z)), integer(1))) else 0L
+  make_row <- function(expected, subset, outside_reference, incomplete_keys,
+                       selected = variables) {
+    present <- nrow(subset)
+    missing <- sum(vapply(subset[selected], function(z) sum(is.na(z)), numeric(1)))
     data.frame(
       n_expected = as.integer(expected), n_present = as.integer(present),
       n_structurally_absent = as.integer(max(0, expected - present)),
       n_outside_reference = as.integer(outside_reference),
+      n_incomplete_keys = as.integer(incomplete_keys),
       n_observed_missing = as.integer(missing),
       coverage_share = if (expected) present / expected else NA_real_
     )
   }
-  if (by == "overall") return(make_row(expected_total, nrow(present_data), outside, data[complete, , drop = FALSE]))
+  overall <- make_row(expected_total, present_data, sum(outside), sum(!complete))
+  if (by == "overall") return(overall)
   if (by == "variable") {
-    return(do.call(rbind, lapply(variables, function(variable) {
-      row <- make_row(expected_total, nrow(present_data), outside, data[complete, variable, drop = FALSE])
-      row$variable <- variable
-      row[c("variable", setdiff(names(row), "variable"))]
-    })))
+    out <- overall[rep(1L, length(variables)), , drop = FALSE]
+    out$variable <- variables
+    out$n_observed_missing <- as.integer(vapply(
+      present_data[variables], function(z) sum(is.na(z)), numeric(1)
+    ))
+    rownames(out) <- NULL
+    return(out[c("variable", names(overall))])
   }
   reference <- if (by == "cell") reference_ids else reference_time
   column <- if (by == "cell") id else {
@@ -79,13 +86,19 @@ pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
     time
   }
   expected_each <- if (by == "cell") periods else length(reference_ids)
-  out <- lapply(reference, function(value) {
-    key_subset <- present_data[present_data[[column]] == value, , drop = FALSE]
-    data_subset <- data[complete & data[[column]] == value, , drop = FALSE]
-    row <- make_row(expected_each, nrow(key_subset), 0L, data_subset)
-    row[[column]] <- value
-    row[c(column, setdiff(names(row), column))]
+  group_index <- match(data[[column]], reference)
+  rows <- lapply(seq_along(reference), function(i) {
+    group <- which(group_index == i)
+    make_row(expected_each, data[group[in_reference[group]], , drop = FALSE],
+             sum(outside[group]), sum(!complete[group]))
   })
-  do.call(rbind, out)
+  out <- if (length(rows)) do.call(rbind, rows) else overall[FALSE, , drop = FALSE]
+  out[[column]] <- reference
+  out <- out[c(column, names(overall))]
+  attr(out, "unassigned_rows") <- c(
+    n_outside_reference = sum(outside & is.na(group_index)),
+    n_incomplete_keys = sum(!complete & is.na(group_index))
+  )
+  out
 }
 

@@ -7,6 +7,12 @@ pg_data_component <- function(x) {
   x
 }
 
+pg_stored_config <- function(x) {
+  if (inherits(x, "pg_result")) return(x$metadata$config)
+  if (is.data.frame(x)) return(attr(x, "pg_metadata", exact = TRUE)$config)
+  NULL
+}
+
 pg_grid_metadata <- function(config) {
   if (is.null(config)) return(NULL)
   validate_pg_config(config)

@@ -25,7 +25,8 @@ pg_reconcile_common_variable <- function(x, y, column, conflict) {
 #' @param id Cell identifier column.
 #' @param time Optional temporal column.
 #' @param conflict Handling of duplicate keys or conflicting shared variables.
-#' @param config PRIO-GRID configuration used for compatibility checks.
+#' @param config Fallback PRIO-GRID configuration for inputs without a stored
+#'   grid. Supply it when binding ordinary tables without grid metadata.
 #' @return A data frame with combination metadata attached.
 #' @examples
 #' config <- priogrid::pg_config(nrow = 2, ncol = 3, verbose = FALSE)
@@ -35,14 +36,20 @@ pg_reconcile_common_variable <- function(x, y, column, conflict) {
 #' @export
 pg_bind <- function(..., along = c("rows", "variables"), id = "pgid",
                     time = NULL, conflict = c("error", "first", "last"),
-                    config = priogrid::pg_current_config()) {
+                    config = NULL) {
   along <- match.arg(along); conflict <- match.arg(conflict)
   objects <- list(...)
   if (length(objects) < 2L) stop("Supply at least two objects.", call. = FALSE)
   data <- lapply(objects, pg_data_component)
   invisible(pg_assert_compatible(..., check = c("grid", "crs", "time"),
                                  config = config, id = id, time = time))
+  if (is.null(time) && any(vapply(data, function(z) !is.null(pg_detect_time_column(z)), logical(1)))) {
+    stop("Supply `time` explicitly when binding temporal data.", call. = FALSE)
+  }
   keys <- c(id, time)
+  if (!all(vapply(data, function(z) identical(lapply(z[keys], class), lapply(data[[1L]][keys], class)), logical(1)))) {
+    stop("Key columns have different classes.", call. = FALSE)
+  }
   lapply(data, pg_key_frame, id = id, time = time)
 
   if (along == "rows") {
@@ -79,6 +86,7 @@ pg_bind <- function(..., along = c("rows", "variables"), id = "pgid",
   }
   attr(out, "pg_metadata") <- list(
     source_type = "bind", aggregation = NULL,
+    config = pg_stored_config(objects[[1L]]) %||% config,
     provenance = list(operation = paste0("bind_", along), n_inputs = length(objects))
   )
   out

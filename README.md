@@ -173,8 +173,8 @@ pg_coverage(x, time = "year", config = config, reference_time = 2020:2021)
 
     ##   n_expected n_present n_structurally_absent n_outside_reference
     ## 1         12         3                     9                   0
-    ##   n_observed_missing coverage_share
-    ## 1                  1           0.25
+    ##   n_incomplete_keys n_observed_missing coverage_share
+    ## 1                 0                  1           0.25
 
 ``` r
 pg_missingness(x, variables = "value", time = "year")

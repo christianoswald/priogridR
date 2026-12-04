@@ -4,7 +4,9 @@
 #' @param variable Name of the resulting variable.
 #' @param source_variable Optional NetCDF subdataset name.
 #' @param aggregation Spatial raster aggregation rule.
-#' @param time Optional explicit layer dates or years.
+#' @param time Optional explicit layer dates or years. If omitted, complete
+#'   calendar-date metadata are used when available. Specify `time` explicitly
+#'   for incomplete or non-calendar metadata.
 #' @param layer Optional layer selection passed to `[[`.
 #' @param na_values Optional source values to replace with `NA`.
 #' @param disagg_method Disaggregation method.
@@ -75,6 +77,9 @@ pg_from_netcdf <- function(
       length(raster_time) == terra::nlyr(raster) &&
       !all(is.na(raster_time))
     if (valid_time) {
+      if (anyNA(raster_time) || !inherits(raster_time, c("Date", "POSIXt"))) {
+        stop("Raster time metadata are incomplete or not calendar dates; supply explicit `time`.", call. = FALSE)
+      }
       time <- as.Date(raster_time)
     }
   }

@@ -4,7 +4,8 @@
 #' @param variable Name of the resulting variable.
 #' @param aggregation Spatial aggregation passed as `agg_fun` to
 #'   [priogrid::robust_transformation()].
-#' @param time Optional date or year for each raster layer.
+#' @param time Optional date or year for each raster layer. Dates must map to
+#'   distinct configured intervals and are represented by their interval ends.
 #' @param layer Optional layer selection passed to `[[`.
 #' @param na_values Optional source values to replace with `NA`.
 #' @param disagg_method Disaggregation method.
@@ -64,6 +65,14 @@ pg_from_raster <- function(
   if (is.null(pg_time) && terra::nlyr(raster) != 1L) {
     stop("Multi-layer rasters require one `time` value per layer.", call. = FALSE)
   }
+  if (!is.null(pg_time)) {
+    if (anyNA(pg_time)) stop("`time` must not contain missing dates.", call. = FALSE)
+    pg_time <- map_dates_to_pg_intervals(pg_time, config)
+    if (anyNA(pg_time)) stop("`time` contains dates outside the configured intervals.", call. = FALSE)
+    if (anyDuplicated(pg_time)) {
+      stop("Multiple layers map to the same configured interval; aggregate them before conversion.", call. = FALSE)
+    }
+  }
   aligned <- transform_raster_to_pg(
     raster,
     aggregation,
@@ -75,6 +84,7 @@ pg_from_raster <- function(
     names(aligned) <- variable
   } else {
     names(aligned) <- format(pg_time, "%Y-%m-%d")
+    terra::time(aligned) <- pg_time
   }
   data <- if (return %in% c("data", "result")) {
     raster_to_pg_data(aligned, variable, pg_time, config)
