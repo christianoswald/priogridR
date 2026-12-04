@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible PRIO-GRID workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.1/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-workflows.Rmd</code></div>
     </div>
 
@@ -133,8 +133,8 @@ actually exist.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   n_expected n_present n_structurally_absent n_outside_reference</span></span>
 <span><span class="co">#&gt; 1         12         4                     8                   0</span></span>
-<span><span class="co">#&gt;   n_observed_missing coverage_share</span></span>
-<span><span class="co">#&gt; 1                  1      0.3333333</span></span>
+<span><span class="co">#&gt;   n_incomplete_keys n_observed_missing coverage_share</span></span>
+<span><span class="co">#&gt; 1                 0                  1      0.3333333</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/pg_missingness.html">pg_missingness</a></span><span class="op">(</span><span class="va">climate</span>, variables <span class="op">=</span> <span class="st">"temperature"</span>, time <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      variable n_observed n_missing n_non_missing missing_share</span></span>
@@ -150,7 +150,18 @@ variables with meaningful structural zeros.</p>
 <p><code><a href="../reference/pg_assert_compatible.html">pg_assert_compatible()</a></code> checks grid, CRS, temporal, and
 key definitions. <code><a href="../reference/pg_bind.html">pg_bind()</a></code> applies these safeguards before
 joining variables.</p>
+<p>First, check how the comparison behaves if the two sources declare
+different grids. Matching cell numbers alone is not enough:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">other_grid</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">3</span>, ncol <span class="op">=</span> <span class="fl">3</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pg_compare.html">pg_compare</a></span><span class="op">(</span><span class="va">climate</span>, <span class="va">population</span>, time <span class="op">=</span> <span class="st">"year"</span>,</span>
+<span>           config_x <span class="op">=</span> <span class="va">config</span>, config_y <span class="op">=</span> <span class="va">other_grid</span><span class="op">)</span><span class="op">$</span><span class="va">compatibility_error</span></span>
+<span><span class="co">#&gt; [1] "Grid definitions differ between object 1 and object 2."</span></span></code></pre></div>
+<p>For these fixtures, both source tables were actually constructed for
+the same grid. Supply that known configuration below. For real data on
+different grids, regrid first; do not make a check pass by relabeling
+the grid.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_assert_compatible.html">pg_assert_compatible</a></span><span class="op">(</span></span>
 <span>  <span class="va">climate</span>,</span>
 <span>  <span class="va">population</span>,</span>
@@ -181,7 +192,7 @@ values fail by default; <code>conflict = "first"</code> or
 <p><code><a href="../reference/pg_compare.html">pg_compare()</a></code> distinguishes keys found in only one
 dataset, paired missing values, one-sided missing values, and unequal
 observed values.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="va">climate</span></span>
 <span><span class="va">revised</span><span class="op">$</span><span class="va">temperature</span><span class="op">[</span><span class="va">revised</span><span class="op">$</span><span class="va">pgid</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">revised</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2021</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">22.25</span></span>
 <span></span>
@@ -209,17 +220,32 @@ observed values.</p>
 </h2>
 <p>The checked result remains an ordinary data frame and can be passed
 directly to temporal, spatial, plotting, and output functions.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">analysis_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_temporal_lag.html">pg_temporal_lag</a></span><span class="op">(</span></span>
 <span>  <span class="va">analysis_data</span>,</span>
 <span>  value <span class="op">=</span> <span class="st">"temperature"</span>,</span>
-<span>  time <span class="op">=</span> <span class="st">"year"</span></span>
+<span>  time <span class="op">=</span> <span class="st">"year"</span>,</span>
+<span>  config <span class="op">=</span> <span class="va">config</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">output_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"analysis-data.rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/pg_write_result.html">pg_write_result</a></span><span class="op">(</span><span class="va">analysis_data</span>, <span class="va">output_file</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">output_file</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<span><span class="va">metadata_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"analysis-data-metadata.rds"</span><span class="op">)</span></span>
+<span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_metadata.html">pg_metadata</a></span><span class="op">(</span><span class="va">analysis_data</span>, config <span class="op">=</span> <span class="va">config</span>, time <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span>
+<span><span class="va">metadata</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>climate <span class="op">=</span> <span class="st">"synthetic-v1"</span>, population <span class="op">=</span> <span class="st">"synthetic-v1"</span><span class="op">)</span></span>
+<span><span class="va">metadata</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">transformations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bind on pgid and year"</span>, <span class="st">"Within-cell row lag"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">metadata</span>, <span class="va">metadata_file</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">output_file</span><span class="op">)</span>, <span class="va">analysis_data</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">metadata_file</span><span class="op">)</span>, <span class="va">metadata</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">metadata_file</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;pg_metadata&gt;</span></span>
+<span><span class="co">#&gt;   Object: data.frame</span></span>
+<span><span class="co">#&gt;   Grid: 2 x 3 (6 cells)</span></span>
+<span><span class="co">#&gt;   Variables: temperature, population, temperature_lag1</span></span>
+<span><span class="co">#&gt;   Time: year (2 periods)</span></span></code></pre></div>
 <p>For a reproducible analysis, record the input data release, grid
 configuration, variable semantics, transformations, and package version
 alongside the result. <code><a href="../reference/pg_metadata.html">pg_metadata()</a></code> provides a common

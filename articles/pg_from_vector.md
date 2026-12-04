@@ -122,6 +122,31 @@ head(coverage)
 #> 4  524       0.2656660
 ```
 
+Overlapping polygons require a choice. The `area` rule adds feature
+areas within each cell, whereas `coverage` measures the area of their
+union as a fraction of the cell. Duplicate the same polygon to see that
+summed area doubles while coverage stays the same:
+
+``` r
+
+covered_twice <- rbind(regions, regions)
+area_once <- pg_from_vector(regions, "area_once", aggregation = "area",
+                            config = config)
+area_twice <- pg_from_vector(covered_twice, "area_twice", aggregation = "area",
+                             config = config)
+coverage_twice <- pg_from_vector(covered_twice, "coverage_twice",
+                                 aggregation = "coverage", config = config)
+area_comparison <- pg_join(area_once, area_twice, by = "pgid")
+area_comparison$area_ratio <- area_comparison$area_twice / area_comparison$area_once
+pg_join(area_comparison[c("pgid", "area_ratio")],
+        pg_join(coverage, coverage_twice, by = "pgid"), by = "pgid")
+#>   pgid area_ratio region_coverage coverage_twice
+#> 1  487          2       0.2390021      0.2390021
+#> 2  488          2       0.2390021      0.2390021
+#> 3  523          2       0.2656660      0.2656660
+#> 4  524          2       0.2656660      0.2656660
+```
+
 Use `weighted_mean` when overlap areas should weight a rate or
 continuous attribute. Use `weighted_sum` to allocate a source polygon
 total in proportion to overlap with each cell.

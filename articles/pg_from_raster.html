@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting raster data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.1/vignettes/pg_from_raster.Rmd" class="external-link"><code>vignettes/pg_from_raster.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_raster.Rmd" class="external-link"><code>vignettes/pg_from_raster.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_raster.Rmd</code></div>
     </div>
 
@@ -98,6 +98,7 @@ setting.</p>
 <code class="sourceCode R"><span><span class="va">config</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
 <span>  nrow <span class="op">=</span> <span class="fl">18</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="fl">36</span>,</span>
+<span>  temporal_resolution <span class="op">=</span> <span class="st">"1 year"</span>,</span>
 <span>  start_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-12-31"</span><span class="op">)</span>,</span>
 <span>  end_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-12-31"</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -118,7 +119,11 @@ setting.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">temperature</span><span class="op">)</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fl">28</span> <span class="op">-</span> <span class="fl">0.22</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">source_xy</span><span class="op">[</span>, <span class="st">"y"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.015</span> <span class="op">*</span> <span class="va">source_xy</span><span class="op">[</span>, <span class="st">"x"</span><span class="op">]</span></span></code></pre></div>
-<p>Convert the raster and request tabular output:</p>
+<p>Convert the raster and request tabular output. In an aligned, nested
+grid like this one, a manual 2-by-2 mean is a useful check on the
+conversion. Run this example locally in a fresh R process with a
+configured temporary working directory if you do not want to change your
+project settings.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">temperature_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_raster.html">pg_from_raster</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">temperature</span>,</span>
@@ -128,7 +133,13 @@ setting.</p>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">temperature_pg</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">temperature_pg</span><span class="op">)</span></span>
+<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">temperature</span>, fact <span class="op">=</span> <span class="fl">2</span>, fun <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
+<span><span class="va">centres</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="va">temperature_pg</span><span class="op">$</span><span class="va">pgid</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">reference</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">centres</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xcoord"</span>, <span class="st">"ycoord"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">temperature_pg</span><span class="op">)</span> <span class="op">==</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncell</a></span><span class="op">(</span><span class="va">reference</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">temperature_pg</span><span class="op">$</span><span class="va">temperature</span>, <span class="va">expected</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                           tolerance <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choosing-an-aggregation-rule">Choosing an aggregation rule<a class="anchor" aria-label="anchor" href="#choosing-an-aggregation-rule"></a>
@@ -163,7 +174,9 @@ choices.</p>
 <h2 id="multiple-layers-and-time">Multiple layers and time<a class="anchor" aria-label="anchor" href="#multiple-layers-and-time"></a>
 </h2>
 <p>Multi-layer rasters require one date or year per layer unless dates
-are handled by <code><a href="../reference/pg_from_netcdf.html">pg_from_netcdf()</a></code>.</p>
+are handled by <code><a href="../reference/pg_from_netcdf.html">pg_from_netcdf()</a></code>. Dates are mapped to
+configured interval ends. Aggregate layers before conversion if multiple
+layers belong to one interval.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">temperature_series</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">temperature</span>, <span class="va">temperature</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>

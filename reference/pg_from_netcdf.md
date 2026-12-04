@@ -42,7 +42,9 @@ pg_from_netcdf(
 
 - time:
 
-  Optional explicit layer dates or years.
+  Optional explicit layer dates or years. If omitted, complete
+  calendar-date metadata are used when available. Specify `time`
+  explicitly for incomplete or non-calendar metadata.
 
 - layer:
 

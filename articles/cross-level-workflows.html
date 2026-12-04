@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Aggregation and cross-level workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.1/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>cross-level-workflows.Rmd</code></div>
     </div>
 
@@ -239,6 +239,33 @@ local level or rate and should not normally be summed.</p>
 the share of the relevant allocation weight represented by non-missing
 values. With <code>na_rm = FALSE</code>, incomplete coverage produces a
 missing estimate but the coverage diagnostic remains available.</p>
+<p>If the study covers only region A, do not renormalize its fractions
+to one: doing so would assign populations outside the study area to
+region A. Compare the original total with the part allocated under that
+restriction.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">study_crosswalk</span> <span class="op">&lt;-</span> <span class="va">crosswalk</span><span class="op">[</span><span class="va">crosswalk</span><span class="op">$</span><span class="va">region_id</span> <span class="op">==</span> <span class="st">"a"</span>, <span class="op">]</span></span>
+<span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">grid_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>,</span>
+<span>                        <span class="st">"region_id"</span>, <span class="st">"extensive"</span><span class="op">)</span></span>
+<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">grid_data</span><span class="op">$</span><span class="va">population</span><span class="op">)</span></span>
+<span><span class="va">allocated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">study</span><span class="op">$</span><span class="va">population</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>input <span class="op">=</span> <span class="va">total</span>, allocated <span class="op">=</span> <span class="va">allocated</span>, unallocated <span class="op">=</span> <span class="va">total</span> <span class="op">-</span> <span class="va">allocated</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       input   allocated unallocated </span></span>
+<span><span class="co">#&gt;    600.0000    219.9631    380.0369</span></span></code></pre></div>
+<p>A missing input value is a different kind of gap. Compare the strict
+estimate with the subtotal that uses only available values. Both report
+the share of allocation weight backed by non-missing values.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">partial_data</span> <span class="op">&lt;-</span> <span class="va">grid_data</span></span>
+<span><span class="va">partial_data</span><span class="op">$</span><span class="va">population</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>, <span class="st">"region_id"</span>,</span>
+<span>               <span class="st">"extensive"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   region_id population population_coverage</span></span>
+<span><span class="co">#&gt; 1         a         NA           0.6250721</span></span>
+<span><span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>, <span class="st">"region_id"</span>,</span>
+<span>               <span class="st">"extensive"</span>, na_rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   region_id population population_coverage</span></span>
+<span><span class="co">#&gt; 1         a        100           0.6250721</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="aggregate-to-countries">Aggregate to countries<a class="anchor" aria-label="anchor" href="#aggregate-to-countries"></a>
@@ -246,7 +273,7 @@ missing estimate but the coverage diagnostic remains available.</p>
 <p><code><a href="../reference/pg_to_country.html">pg_to_country()</a></code> combines crosswalk construction and
 value transfer. It does not download or bundle a particular
 country-boundary dataset.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">country_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_to_country.html">pg_to_country</a></span><span class="op">(</span></span>
 <span>  <span class="va">grid_data</span>,</span>
 <span>  countries <span class="op">=</span> <span class="va">regions</span>,</span>
@@ -273,7 +300,7 @@ present-day borders to past observations.</p>
 <h2 id="change-grid-resolution">Change grid resolution<a class="anchor" aria-label="anchor" href="#change-grid-resolution"></a>
 </h2>
 <p>Resolution changes use the same extensive-versus-intensive rules.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fine</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">18</span>, ncol <span class="op">=</span> <span class="fl">36</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">coarse</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">9</span>, ncol <span class="op">=</span> <span class="fl">18</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fine_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">342L</span>, <span class="fl">343L</span>, <span class="fl">378L</span>, <span class="fl">379L</span><span class="op">)</span></span>
@@ -313,7 +340,7 @@ weight.</p>
 <p>After two alternatives have been placed on the same grid,
 <code><a href="../reference/pg_compare_resolutions.html">pg_compare_resolutions()</a></code> can return either row-level
 differences or compact diagnostics.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alternative</span> <span class="op">&lt;-</span> <span class="va">coarse_data</span></span>
 <span><span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="va">alternative</span><span class="op">$</span><span class="va">rate</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">alternative</span><span class="op">)</span><span class="op">)</span></span>

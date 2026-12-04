@@ -58,7 +58,8 @@ Every converter accepts a `return` argument:
 - `return = "result"` returns a `pg_result` containing data, raster, and
   conversion metadata.
 
-The default is `"data"`. Use
+Grouped point and vector summaries support only `return = "data"`. The
+default is `"data"`. Use
 [`pg_write_result()`](https://christianoswald.github.io/priogridR/reference/pg_write_result.md)
 to save tabular or raster outputs, or pass `filename` directly to a
 converter.

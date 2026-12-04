@@ -1,5 +1,16 @@
 # Changelog
 
+## priogridR 0.9.2
+
+- Preserve stored grids in compatibility checks and report unverified
+  comparisons.
+- Validate raster layer dates against configured periods before
+  alignment.
+- Keep missing measurements, out-of-reference rows, and incomplete keys
+  separate.
+- Handle empty joins and compare categorical or infinite values safely.
+- Rework vignette examples to show the effects of analytical choices.
+
 ## priogridR 0.9.1
 
 ### Documentation and examples

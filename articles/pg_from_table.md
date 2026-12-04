@@ -76,6 +76,10 @@ head(population_pg)
 #> 4  523   23691.04
 #> 5  524   59227.60
 #> 6  525   35536.56
+c(source_total = sum(population$population_total),
+  allocated_total = sum(population_pg$population))
+#>    source_total allocated_total 
+#>          250000          250000
 ```
 
 ## Choosing a transfer rule
@@ -89,8 +93,10 @@ Three rules are available:
 - `area_weighted_mean` weights source values by their overlap area in
   each target cell. This is suitable for rates or continuous attributes.
 - `constant` assigns the source value without proportional allocation
-  and is appropriate when the attribute is understood to apply
-  throughout the source polygon.
+  and is appropriate when the attribute applies throughout the source
+  polygon. When several source polygons contribute to one cell, this
+  rule takes the unweighted mean of their available values; it does not
+  select a dominant polygon.
 
 These rules encode different assumptions. Area weighting does not
 account for within-polygon population distribution, land use, or other

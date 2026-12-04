@@ -30,6 +30,7 @@ because the working directory is a persistent, user-specific setting.
 config <- priogrid::pg_config(
   nrow = 18,
   ncol = 36,
+  temporal_resolution = "1 year",
   start_date = as.Date("2020-12-31"),
   end_date = as.Date("2021-12-31"),
   verbose = FALSE
@@ -52,7 +53,11 @@ terra::values(temperature) <-
   28 - 0.22 * abs(source_xy[, "y"]) + 0.015 * source_xy[, "x"]
 ```
 
-Convert the raster and request tabular output:
+Convert the raster and request tabular output. In an aligned, nested
+grid like this one, a manual 2-by-2 mean is a useful check on the
+conversion. Run this example locally in a fresh R process with a
+configured temporary working directory if you do not want to change your
+project settings.
 
 ``` r
 
@@ -65,6 +70,12 @@ temperature_pg <- pg_from_raster(
 )
 
 head(temperature_pg)
+reference <- terra::aggregate(temperature, fact = 2, fun = "mean")
+centres <- pg_coords_from_id(temperature_pg$pgid, config = config)
+expected <- terra::extract(reference, as.matrix(centres[c("xcoord", "ycoord")]))
+stopifnot(nrow(temperature_pg) == terra::ncell(reference),
+          isTRUE(all.equal(temperature_pg$temperature, expected[[1]],
+                           tolerance = 1e-6)))
 ```
 
 ## Choosing an aggregation rule
@@ -98,6 +109,8 @@ should be treated as analytical choices.
 Multi-layer rasters require one date or year per layer unless dates are
 handled by
 [`pg_from_netcdf()`](https://christianoswald.github.io/priogridR/reference/pg_from_netcdf.md).
+Dates are mapped to configured interval ends. Aggregate layers before
+conversion if multiple layers belong to one interval.
 
 ``` r
 

@@ -17,20 +17,20 @@ changing the working directory.
 
 ``` r
 
-project_root <- file.path(tempdir(), "priogridR-vignette-project")
+project_root <- tempfile("priogridR-vignette-")
 paths <- pg_paths(project_root, create = TRUE)
 paths
 #> $root
-#> [1] "/tmp/Rtmp9cGDjT/priogridR-vignette-project"
+#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899"
 #> 
 #> $raw
-#> [1] "/tmp/Rtmp9cGDjT/priogridR-vignette-project/data/raw"
+#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/Rtmp9cGDjT/priogridR-vignette-project/data/processed"
+#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/Rtmp9cGDjT/priogridR-vignette-project/data/temp"
+#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/temp"
 ```
 
 The returned list can be passed directly to
@@ -140,22 +140,34 @@ file.exists(raster_file)
 
 ## Plot grid data
 
-[`pg_plot()`](https://christianoswald.github.io/priogridR/reference/pg_plot.md)
-joins a variable to configured cell polygons and returns an ordinary
-`ggplot2` object.
+For a single map, use
+`pg_plot(event_data, "event_count", config = config)`. To compare two
+coverage assumptions, use the same cell geometries and one shared fill
+scale:
 
 ``` r
 
-map <- pg_plot(
-  event_data,
-  "event_count",
-  border_color = "white",
-  config = config
+covered <- event_data
+unknown <- event_data[event_data$event_count > 0, ]
+comparison_data <- rbind(
+  transform(covered, coverage = "Complete monitoring assumed"),
+  transform(unknown, coverage = "Unrepresented cells left unknown")
 )
-map
-```
+coverage_levels <- unique(comparison_data$coverage)
+cells <- pg_geometry(config = config)
+map_data <- do.call(rbind, lapply(coverage_levels, function(scenario) {
+  counts <- comparison_data[comparison_data$coverage == scenario, ]
+  out <- cells
+  out$event_count <- counts$event_count[match(out$pgid, counts$pgid)]
+  out$coverage <- factor(scenario, levels = coverage_levels)
+  out
+}))
 
-![](results-output-visualization_files/figure-html/map-1.png)
+map <- ggplot2::ggplot(map_data) +
+  ggplot2::geom_sf(ggplot2::aes(fill = event_count), color = "white") +
+  ggplot2::facet_wrap(~ coverage) +
+  ggplot2::scale_fill_viridis_c(na.value = "grey90")
+```
 
 Add layers or replace theme components as with any other ggplot.
 [`pg_theme()`](https://christianoswald.github.io/priogridR/reference/pg_theme.md)
@@ -166,7 +178,7 @@ can also be used independently.
 map +
   ggplot2::labs(
     title = "Synthetic event counts by grid cell",
-    subtitle = "Zero-event cells are observed structural zeros, not missing values",
+    subtitle = "The event records are identical; only the coverage assumption changes",
     fill = "Events",
     caption = "Synthetic events for illustration only"
   ) +
@@ -175,12 +187,9 @@ map +
 
 ![](results-output-visualization_files/figure-html/customize-1.png)
 
-Because `keep_empty = TRUE` was used with a count aggregation, cells
-without events are represented by zero. If those cells had instead been
-omitted from the input,
-[`pg_plot()`](https://christianoswald.github.io/priogridR/reference/pg_plot.md)
-would display them with its missing-value color. This distinction should
-remain visible in substantive applications.
+The left panel assigns zeros on the assumption that every cell was
+monitored. The right panel leaves unrepresented cells unknown (grey). An
+absence of records alone does not justify choosing the left panel.
 
 Temporary example files are removed when the R session ends. In a real
 project, use a persistent project root and keep raw and processed data

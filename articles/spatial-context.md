@@ -80,11 +80,14 @@ focal_neighbors <- pg_neighbor_table(
   method = "queen",
   config = config
 )
+focal_rook <- pg_neighbor_table(focal_id, method = "rook", config = config)
 display_ids <- c(focal_id, focal_neighbors$neighbor_pgid)
 display_geometry <- pg_geometry(display_ids, config = config)
 display_geometry$relationship <- factor(
-  ifelse(display_geometry$pgid == focal_id, "focal", "neighbor"),
-  levels = c("neighbor", "focal")
+  ifelse(display_geometry$pgid == focal_id, "Focal cell",
+         ifelse(display_geometry$pgid %in% focal_rook$neighbor_pgid,
+                "Rook and queen", "Queen only")),
+  levels = c("Queen only", "Rook and queen", "Focal cell")
 )
 
 ggplot2::ggplot(display_geometry) +
@@ -93,7 +96,7 @@ ggplot2::ggplot(display_geometry) +
     color = "white"
   ) +
   ggplot2::labs(
-    title = "Queen neighbors of an interior cell",
+    title = "Rook and queen neighbors of the same cell",
     fill = NULL
   ) +
   pg_theme(legend.position = "bottom")
@@ -249,6 +252,31 @@ lagged
 #> 10   23 2021      0                3.0
 #> 11   24 2021      2                1.5
 #> 12   25 2021      3                2.0
+```
+
+For one focal cell, check the weighted sum by hand. With four equally
+weighted rook neighbors valued at 2, 4, 6, and 8, the lag is 5. If the
+first neighbor is missing, the default is missing. Dropping that value
+yields `(4 + 6 + 8) / 4 = 4.5`: the original weights are **not**
+renormalized.
+
+``` r
+
+focal_weights <- pg_weights(focal_rook)
+local_values <- data.frame(
+  pgid = c(focal_id, focal_rook$neighbor_pgid),
+  events = c(0, 2, 4, 6, 8)
+)
+lag_at_focal <- function(values, na_rm = FALSE) {
+  pg_spatial_lag(values, "events", weights = focal_weights,
+                 na_rm = na_rm, config = config)$events_spatial_lag[1]
+}
+complete_lag <- lag_at_focal(local_values)
+local_values$events[2] <- NA
+c(complete = complete_lag, strict = lag_at_focal(local_values),
+  omit = lag_at_focal(local_values, na_rm = TRUE))
+#> complete   strict     omit 
+#>      5.0       NA      4.5
 ```
 
 ## Distances and nearest cells

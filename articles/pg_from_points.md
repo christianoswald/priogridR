@@ -21,7 +21,7 @@ events <- data.frame(
     "2020-03-01", "2020-07-15", "2021-02-01", "2021-09-10"
   )),
   fatalities = c(2, 3, 1, 4),
-  event_type = c("A", "A", "B", "B")
+  event_type = c("A", "B", "A", "B")
 )
 
 config <- priogrid::pg_config(
@@ -100,11 +100,14 @@ counts_by_type <- pg_from_points(
 
 counts_by_type
 #>   pgid measurement_date event_type event_count
-#> 1  524       2020-12-31          A           2
-#> 2  561       2021-12-31          B           2
+#> 1  524       2020-12-31          A           1
+#> 2  524       2020-12-31          B           1
+#> 3  561       2021-12-31          A           1
+#> 4  561       2021-12-31          B           1
 ```
 
-With `keep_empty = TRUE`, unobserved cells receive zero only for
+Use `keep_empty = TRUE` only if a zero for an unrepresented cell is
+justified by the source coverage. Unobserved cells receive zero only for
 `count`, `presence`, and `sum`. Missing means, minima, and maxima remain
 missing because zero would have a different substantive meaning.
 
@@ -155,7 +158,12 @@ result <- pg_from_points(
   config = config
 )
 
-pg_write_result(result, "event_counts.csv")
+output_file <- tempfile(fileext = ".csv")
+pg_write_result(result, output_file)
+head(utils::read.csv(output_file))
+#>   pgid measurement_date event_count
+#> 1  524       2020-12-31           2
+#> 2  561       2021-12-31           2
 ```
 
 See

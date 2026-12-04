@@ -38,7 +38,9 @@ pg_from_raster(
 
 - time:
 
-  Optional date or year for each raster layer.
+  Optional date or year for each raster layer. Dates must map to
+  distinct configured intervals and are represented by their interval
+  ends.
 
 - layer:
 

@@ -177,6 +177,41 @@ the relevant allocation weight represented by non-missing values. With
 `na_rm = FALSE`, incomplete coverage produces a missing estimate but the
 coverage diagnostic remains available.
 
+If the study covers only region A, do not renormalize its fractions to
+one: doing so would assign populations outside the study area to region
+A. Compare the original total with the part allocated under that
+restriction.
+
+``` r
+
+study_crosswalk <- crosswalk[crosswalk$region_id == "a", ]
+study <- pg_area_weight(grid_data, study_crosswalk, "population",
+                        "region_id", "extensive")
+total <- sum(grid_data$population)
+allocated <- sum(study$population)
+c(input = total, allocated = allocated, unallocated = total - allocated)
+#>       input   allocated unallocated 
+#>    600.0000    219.9631    380.0369
+```
+
+A missing input value is a different kind of gap. Compare the strict
+estimate with the subtotal that uses only available values. Both report
+the share of allocation weight backed by non-missing values.
+
+``` r
+
+partial_data <- grid_data
+partial_data$population[2] <- NA
+pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
+               "extensive")
+#>   region_id population population_coverage
+#> 1         a         NA           0.6250721
+pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
+               "extensive", na_rm = TRUE)
+#>   region_id population population_coverage
+#> 1         a        100           0.6250721
+```
+
 ## Aggregate to countries
 
 [`pg_to_country()`](https://christianoswald.github.io/priogridR/reference/pg_to_country.md)

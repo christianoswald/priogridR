@@ -156,6 +156,20 @@ elapsed[c("pgid", "year", "onset", "onset_time_since")]
 For irregularly spaced `Date` or `POSIXt` observations, use
 `units = "days"` to calculate elapsed calendar days.
 
+``` r
+
+visits <- data.frame(pgid = 1L, date = as.Date("2020-01-01") + c(0, 3, 10),
+                     event = c(TRUE, FALSE, FALSE))
+visits <- pg_time_since(visits, "event", time = "date", name = "visits_since",
+                        config = config)
+pg_time_since(visits, "event", time = "date", units = "days",
+              name = "days_since", config = config)
+#>   pgid       date event visits_since days_since
+#> 1    1 2020-01-01  TRUE            0          0
+#> 2    1 2020-01-04 FALSE            1          3
+#> 3    1 2020-01-11 FALSE            2         10
+```
+
 ## Row-based versus calendar-complete periods
 
 Shifts and rolling windows are deliberately row based. If a cell has
@@ -178,20 +192,21 @@ complete <- pg_complete_panel(
   config = config
 )
 
-pg_temporal_lag(
-  complete, value = "events", time = "year", config = config
+row_lag <- pg_temporal_lag(incomplete, "events", time = "year",
+                           name = "previous_observation", config = config)
+calendar_lag <- pg_temporal_lag(complete, "events", time = "year",
+                                name = "previous_year", config = config)
+lag_comparison <- pg_join(
+  calendar_lag, row_lag[c("pgid", "year", "previous_observation")],
+  by = c("pgid", "year")
 )
-#>    pgid year events onset events_lag1
-#> 1     1 2018      0 FALSE          NA
-#> 2     2 2018      5 FALSE          NA
-#> 3     1 2019      1  TRUE           0
-#> 4     2 2019      4 FALSE           5
-#> 5     1 2020     NA    NA           1
-#> 6     2 2020      6  TRUE           4
-#> 7     1 2021      0 FALSE          NA
-#> 8     2 2021      8 FALSE           6
-#> 9     1 2022      2  TRUE           0
-#> 10    2 2022      7 FALSE           8
+lag_comparison[lag_comparison$pgid == 1, ]
+#>   pgid year events onset previous_year previous_observation
+#> 1    1 2018      0 FALSE            NA                   NA
+#> 3    1 2019      1  TRUE             0                    0
+#> 5    1 2020     NA    NA             1                   NA
+#> 7    1 2021      0 FALSE            NA                    1
+#> 9    1 2022      2  TRUE             0                    0
 ```
 
 The introduced row retains a missing value unless a substantively

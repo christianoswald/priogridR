@@ -58,30 +58,30 @@ pg_coords_from_id(locations$pgid, config = config)
 
 ## Create and inspect cell-level data
 
-The following synthetic surface gives every configured cell an observed
-value. It has no substantive interpretation; its smooth geographic
-pattern is designed to make the mapping example easy to read.
+Treat the locations as synthetic event records. Repeat one location to
+see that two records in the same cell become one row with a count of
+two. We leave unrepresented cells missing because this input does not
+establish where monitoring took place.
 
 ``` r
 
-cell_data <- pg_coords_from_id(1:72, config = config)
-cell_data$exposure <- with(
-  cell_data,
-  round(50 + 0.18 * xcoord - 0.12 * abs(ycoord), 1)
+events <- locations[c(1, 2, 2, 3), c("longitude", "latitude")]
+cell_data <- pg_from_points(
+  events, "event_count", longitude = "longitude", latitude = "latitude",
+  aggregation = "count", config = config
 )
-
 pg_validate_data(cell_data, config = config)
 #> PRIO-GRID validation: valid
-#> Rows: 72; observed cells: 72
-#> No issues detected.
-head(cell_data)
-#>   pgid xcoord ycoord exposure
-#> 1    1   -165    -75     11.3
-#> 2    2   -135    -75     16.7
-#> 3    3   -105    -75     22.1
-#> 4    4    -75    -75     27.5
-#> 5    5    -45    -75     32.9
-#> 6    6    -15    -75     38.3
+#> Rows: 3; observed cells: 3
+#>                 check    severity  n
+#>  missing_combinations information 69
+cell_data
+#>   pgid event_count
+#> 1   34           1
+#> 2   40           1
+#> 3   55           2
+sum(cell_data$event_count) == nrow(events)
+#> [1] TRUE
 ```
 
 Use
@@ -111,16 +111,16 @@ directory:
 
 pg_paths(root = tempdir())
 #> $root
-#> [1] "/tmp/RtmpXSiDdS"
+#> [1] "/tmp/RtmpWS1IRo"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpXSiDdS/data/raw"
+#> [1] "/tmp/RtmpWS1IRo/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpXSiDdS/data/processed"
+#> [1] "/tmp/RtmpWS1IRo/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpXSiDdS/data/temp"
+#> [1] "/tmp/RtmpWS1IRo/data/temp"
 ```
 
 Pass `create = TRUE` when the directories should be created.
@@ -154,15 +154,15 @@ supplies the map-oriented default theme.
 
 pg_plot(
   cell_data,
-  variable = "exposure",
+  variable = "event_count",
   border_color = "white",
   config = config
 ) +
   ggplot2::labs(
-    title = "Synthetic cell-level exposure",
-    subtitle = "A complete coarse PRIO-GRID example",
-    fill = "Exposure",
-    caption = "Synthetic values for illustration only"
+    title = "From event records to grid-cell counts",
+    subtitle = "Grey cells have no count in the output",
+    fill = "Records",
+    caption = "Synthetic events on a coarse illustrative grid"
   ) +
   pg_theme(legend.position = "bottom")
 ```

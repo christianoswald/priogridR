@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Choosing a PRIO-GRID conversion workflow</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.1/vignettes/conversion-workflows.Rmd" class="external-link"><code>vignettes/conversion-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/conversion-workflows.Rmd" class="external-link"><code>vignettes/conversion-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>conversion-workflows.Rmd</code></div>
     </div>
 
@@ -161,7 +161,8 @@ official global half-degree grid is required.</p>
 <code>return = "result"</code> returns a <code>pg_result</code>
 containing data, raster, and conversion metadata.</li>
 </ul>
-<p>The default is <code>"data"</code>. Use
+<p>Grouped point and vector summaries support only
+<code>return = "data"</code>. The default is <code>"data"</code>. Use
 <code><a href="../reference/pg_write_result.html">pg_write_result()</a></code> to save tabular or raster outputs, or
 pass <code>filename</code> directly to a converter.</p>
 </div>

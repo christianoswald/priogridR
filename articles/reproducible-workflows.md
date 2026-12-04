@@ -63,8 +63,8 @@ pg_coverage(
 )
 #>   n_expected n_present n_structurally_absent n_outside_reference
 #> 1         12         4                     8                   0
-#>   n_observed_missing coverage_share
-#> 1                  1      0.3333333
+#>   n_incomplete_keys n_observed_missing coverage_share
+#> 1                 0                  1      0.3333333
 
 pg_missingness(climate, variables = "temperature", time = "year")
 #>      variable n_observed n_missing n_non_missing missing_share
@@ -82,6 +82,22 @@ values only for variables with meaningful structural zeros.
 checks grid, CRS, temporal, and key definitions.
 [`pg_bind()`](https://christianoswald.github.io/priogridR/reference/pg_bind.md)
 applies these safeguards before joining variables.
+
+First, check how the comparison behaves if the two sources declare
+different grids. Matching cell numbers alone is not enough:
+
+``` r
+
+other_grid <- priogrid::pg_config(nrow = 3, ncol = 3, verbose = FALSE)
+pg_compare(climate, population, time = "year",
+           config_x = config, config_y = other_grid)$compatibility_error
+#> [1] "Grid definitions differ between object 1 and object 2."
+```
+
+For these fixtures, both source tables were actually constructed for the
+same grid. Supply that known configuration below. For real data on
+different grids, regrid first; do not make a check pass by relabeling
+the grid.
 
 ``` r
 
@@ -152,13 +168,28 @@ directly to temporal, spatial, plotting, and output functions.
 analysis_data <- pg_temporal_lag(
   analysis_data,
   value = "temperature",
-  time = "year"
+  time = "year",
+  config = config
 )
 
 output_file <- file.path(tempdir(), "analysis-data.rds")
 pg_write_result(analysis_data, output_file, overwrite = TRUE)
-file.exists(output_file)
-#> [1] TRUE
+metadata_file <- file.path(tempdir(), "analysis-data-metadata.rds")
+metadata <- pg_metadata(analysis_data, config = config, time = "year")
+metadata$provenance$inputs <- c(climate = "synthetic-v1", population = "synthetic-v1")
+metadata$provenance$transformations <- c("Bind on pgid and year", "Within-cell row lag")
+saveRDS(metadata, metadata_file)
+
+stopifnot(
+  identical(readRDS(output_file), analysis_data),
+  identical(readRDS(metadata_file), metadata)
+)
+readRDS(metadata_file)
+#> <pg_metadata>
+#>   Object: data.frame
+#>   Grid: 2 x 3 (6 cells)
+#>   Variables: temperature, population, temperature_lag1
+#>   Time: year (2 periods)
 ```
 
 For a reproducible analysis, record the input data release, grid

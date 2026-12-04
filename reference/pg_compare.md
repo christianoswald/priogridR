@@ -53,7 +53,10 @@ print(x, ...)
 
 ## Value
 
-A `pg_comparison` object.
+A `pg_comparison` object. `compatible` is `NA` if the grid cannot be
+verified; comparisons then use the supplied keys only. Known
+incompatibility suppresses matching. Factors are compared by label;
+difference summaries use finite numeric pairs only.
 
 ## Examples
 

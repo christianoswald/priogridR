@@ -91,8 +91,8 @@ duplicate panel keys, and—when requested—absent cell-time combinations.
 
 observations <- data.frame(
   pgid = cells,
-  year = rep(2020L, length(cells)),
-  events = c(3L, 1L, 4L, 2L)
+  year = c(2020L, 2020L, 2020L, 2021L),
+  events = c(3L, 1L, 4L, NA_integer_)
 )
 
 pg_validate_data(
@@ -102,13 +102,16 @@ pg_validate_data(
 )
 #> PRIO-GRID validation: valid
 #> Rows: 4; observed cells: 4
-#>                 check    severity  n
-#>  missing_combinations information 68
+#>                 check    severity   n
+#>  missing_combinations information 140
 ```
 
 [`pg_complete_panel()`](https://christianoswald.github.io/priogridR/reference/pg_complete_panel.md)
 makes missing combinations explicit. Fill values are applied only to
 rows created by the function; existing `NA` values are left unchanged.
+Here we assume all four cells were monitored in both years and absent
+rows mean no events were recorded. The existing missing count in 2021
+stays missing. If coverage is unknown, omit `fill` instead.
 
 ``` r
 
@@ -125,11 +128,11 @@ panel
 #> 1   40 2020      3
 #> 2   54 2020      1
 #> 3   32 2020      4
-#> 4   46 2020      2
+#> 4   46 2020      0
 #> 5   40 2021      0
 #> 6   54 2021      0
 #> 7   32 2021      0
-#> 8   46 2021      0
+#> 8   46 2021     NA
 ```
 
 ## Join variables safely
@@ -151,38 +154,33 @@ panel
 #> 1   40 2020      3    west
 #> 2   54 2020      1 central
 #> 3   32 2020      4    east
-#> 4   46 2020      2    east
+#> 4   46 2020      0    east
 #> 5   40 2021      0    west
 #> 6   54 2021      0 central
 #> 7   32 2021      0    east
-#> 8   46 2021      0    east
+#> 8   46 2021     NA    east
 ```
 
 ## Plot a variable
 
 [`pg_plot()`](https://christianoswald.github.io/priogridR/reference/pg_plot.md)
-creates a `ggplot2` map and returns it for further customization. For a
-legible illustration, the map below uses values for every cell rather
-than magnifying a handful of observations on an otherwise empty global
-grid.
+creates a `ggplot2` map and returns it for further customization. The
+map uses the 2021 slice of the panel you just completed.
 
 ``` r
 
-map_data <- pg_coords_from_id(1:72, config = config)
-map_data$accessibility <- with(
-  map_data,
-  round(100 - 0.35 * abs(xcoord) - 0.25 * abs(ycoord), 1)
-)
-
 pg_plot(
-  map_data,
-  variable = "accessibility",
+  panel,
+  variable = "events",
+  time = "year",
+  time_value = 2021L,
   border_color = "white",
   config = config
 ) +
   ggplot2::labs(
-    title = "Synthetic accessibility by grid cell",
-    fill = "Accessibility",
+    title = "Completed event panel: 2021",
+    subtitle = "Only selected cells were in the monitoring frame",
+    fill = "Events",
     caption = "Synthetic values for illustration only"
   ) +
   pg_theme(legend.position = "bottom")
@@ -190,6 +188,6 @@ pg_plot(
 
 ![](grid-foundations_files/figure-html/plot-1.png)
 
-Cells absent from the input would be drawn with the selected `na_color`.
-Those missing cells are distinct from observed cells whose value is
-zero.
+Cells outside the monitoring frame and the selected cell with an
+existing `NA` both use `na_color`. The inserted zero counts use the
+value scale.

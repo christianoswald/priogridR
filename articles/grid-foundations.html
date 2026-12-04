@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Grid foundations</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.1/vignettes/grid-foundations.Rmd" class="external-link"><code>vignettes/grid-foundations.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/grid-foundations.Rmd" class="external-link"><code>vignettes/grid-foundations.Rmd</code></a></small>
       <div class="d-none name"><code>grid-foundations.Rmd</code></div>
     </div>
 
@@ -151,8 +151,8 @@ combinations.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">observations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  pgid <span class="op">=</span> <span class="va">cells</span>,</span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2020L</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cells</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3L</span>, <span class="fl">1L</span>, <span class="fl">4L</span>, <span class="fl">2L</span><span class="op">)</span></span>
+<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020L</span>, <span class="fl">2020L</span>, <span class="fl">2020L</span>, <span class="fl">2021L</span><span class="op">)</span>,</span>
+<span>  events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3L</span>, <span class="fl">1L</span>, <span class="fl">4L</span>, <span class="cn">NA_integer_</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/pg_validate_data.html">pg_validate_data</a></span><span class="op">(</span></span>
@@ -162,11 +162,14 @@ combinations.</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; PRIO-GRID validation: valid</span></span>
 <span><span class="co">#&gt; Rows: 4; observed cells: 4</span></span>
-<span><span class="co">#&gt;                 check    severity  n</span></span>
-<span><span class="co">#&gt;  missing_combinations information 68</span></span></code></pre></div>
+<span><span class="co">#&gt;                 check    severity   n</span></span>
+<span><span class="co">#&gt;  missing_combinations information 140</span></span></code></pre></div>
 <p><code><a href="../reference/pg_complete_panel.html">pg_complete_panel()</a></code> makes missing combinations explicit.
 Fill values are applied only to rows created by the function; existing
-<code>NA</code> values are left unchanged.</p>
+<code>NA</code> values are left unchanged. Here we assume all four cells
+were monitored in both years and absent rows mean no events were
+recorded. The existing missing count in 2021 stays missing. If coverage
+is unknown, omit <code>fill</code> instead.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_complete_panel.html">pg_complete_panel</a></span><span class="op">(</span></span>
 <span>  <span class="va">observations</span>,</span>
@@ -181,11 +184,11 @@ Fill values are applied only to rows created by the function; existing
 <span><span class="co">#&gt; 1   40 2020      3</span></span>
 <span><span class="co">#&gt; 2   54 2020      1</span></span>
 <span><span class="co">#&gt; 3   32 2020      4</span></span>
-<span><span class="co">#&gt; 4   46 2020      2</span></span>
+<span><span class="co">#&gt; 4   46 2020      0</span></span>
 <span><span class="co">#&gt; 5   40 2021      0</span></span>
 <span><span class="co">#&gt; 6   54 2021      0</span></span>
 <span><span class="co">#&gt; 7   32 2021      0</span></span>
-<span><span class="co">#&gt; 8   46 2021      0</span></span></code></pre></div>
+<span><span class="co">#&gt; 8   46 2021     NA</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="join-variables-safely">Join variables safely<a class="anchor" aria-label="anchor" href="#join-variables-safely"></a>
@@ -205,42 +208,38 @@ relationship only when it is substantively intended.</p>
 <span><span class="co">#&gt; 1   40 2020      3    west</span></span>
 <span><span class="co">#&gt; 2   54 2020      1 central</span></span>
 <span><span class="co">#&gt; 3   32 2020      4    east</span></span>
-<span><span class="co">#&gt; 4   46 2020      2    east</span></span>
+<span><span class="co">#&gt; 4   46 2020      0    east</span></span>
 <span><span class="co">#&gt; 5   40 2021      0    west</span></span>
 <span><span class="co">#&gt; 6   54 2021      0 central</span></span>
 <span><span class="co">#&gt; 7   32 2021      0    east</span></span>
-<span><span class="co">#&gt; 8   46 2021      0    east</span></span></code></pre></div>
+<span><span class="co">#&gt; 8   46 2021     NA    east</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="plot-a-variable">Plot a variable<a class="anchor" aria-label="anchor" href="#plot-a-variable"></a>
 </h2>
 <p><code><a href="../reference/pg_plot.html">pg_plot()</a></code> creates a <code>ggplot2</code> map and returns
-it for further customization. For a legible illustration, the map below
-uses values for every cell rather than magnifying a handful of
-observations on an otherwise empty global grid.</p>
+it for further customization. The map uses the 2021 slice of the panel
+you just completed.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">map_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">72</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
-<span><span class="va">map_data</span><span class="op">$</span><span class="va">accessibility</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span>
-<span>  <span class="va">map_data</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">-</span> <span class="fl">0.35</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">xcoord</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.25</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">ycoord</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/pg_plot.html">pg_plot</a></span><span class="op">(</span></span>
-<span>  <span class="va">map_data</span>,</span>
-<span>  variable <span class="op">=</span> <span class="st">"accessibility"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_plot.html">pg_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">panel</span>,</span>
+<span>  variable <span class="op">=</span> <span class="st">"events"</span>,</span>
+<span>  time <span class="op">=</span> <span class="st">"year"</span>,</span>
+<span>  time_value <span class="op">=</span> <span class="fl">2021L</span>,</span>
 <span>  border_color <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">config</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Synthetic accessibility by grid cell"</span>,</span>
-<span>    fill <span class="op">=</span> <span class="st">"Accessibility"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"Completed event panel: 2021"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"Only selected cells were in the monitoring frame"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"Events"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"Synthetic values for illustration only"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="grid-foundations_files/figure-html/plot-1.png" class="r-plt" alt="" width="672"></p>
-<p>Cells absent from the input would be drawn with the selected
-<code>na_color</code>. Those missing cells are distinct from observed
-cells whose value is zero.</p>
+<p>Cells outside the monitoring frame and the selected cell with an
+existing <code>NA</code> both use <code>na_color</code>. The inserted
+zero counts use the value scale.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

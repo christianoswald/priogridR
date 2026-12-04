@@ -12,7 +12,7 @@ pg_bind(
   id = "pgid",
   time = NULL,
   conflict = c("error", "first", "last"),
-  config = priogrid::pg_current_config()
+  config = NULL
 )
 ```
 
@@ -40,7 +40,8 @@ pg_bind(
 
 - config:
 
-  PRIO-GRID configuration used for compatibility checks.
+  Fallback PRIO-GRID configuration for inputs without a stored grid.
+  Supply it when binding ordinary tables without grid metadata.
 
 ## Value
 
