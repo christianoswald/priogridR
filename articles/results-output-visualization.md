@@ -21,16 +21,16 @@ project_root <- tempfile("priogridR-vignette-")
 paths <- pg_paths(project_root, create = TRUE)
 paths
 #> $root
-#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899"
+#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c"
 #> 
 #> $raw
-#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/raw"
+#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/processed"
+#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmplS3gr4/priogridR-vignette-3c813d734899/data/temp"
+#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/temp"
 ```
 
 The returned list can be passed directly to
