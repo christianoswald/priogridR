@@ -54,18 +54,18 @@ pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
   outside <- complete & !in_reference
   present_data <- data[in_reference, , drop = FALSE]
   periods <- if (is.null(time)) 1L else length(reference_time)
-  expected_total <- length(reference_ids) * periods
+  expected_total <- as.double(length(reference_ids)) * periods
 
   make_row <- function(expected, subset, outside_reference, incomplete_keys,
                        selected = variables) {
     present <- nrow(subset)
     missing <- sum(vapply(subset[selected], function(z) sum(is.na(z)), numeric(1)))
     data.frame(
-      n_expected = as.integer(expected), n_present = as.integer(present),
-      n_structurally_absent = as.integer(max(0, expected - present)),
+      n_expected = as.double(expected), n_present = as.integer(present),
+      n_structurally_absent = max(0, expected - present),
       n_outside_reference = as.integer(outside_reference),
       n_incomplete_keys = as.integer(incomplete_keys),
-      n_observed_missing = as.integer(missing),
+      n_observed_missing = as.double(missing),
       coverage_share = if (expected) present / expected else NA_real_
     )
   }
@@ -74,9 +74,9 @@ pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
   if (by == "variable") {
     out <- overall[rep(1L, length(variables)), , drop = FALSE]
     out$variable <- variables
-    out$n_observed_missing <- as.integer(vapply(
+    out$n_observed_missing <- vapply(
       present_data[variables], function(z) sum(is.na(z)), numeric(1)
-    ))
+    )
     rownames(out) <- NULL
     return(out[c("variable", names(overall))])
   }
@@ -87,12 +87,14 @@ pg_coverage <- function(x, id = "pgid", time = NULL, variables = NULL,
   }
   expected_each <- if (by == "cell") periods else length(reference_ids)
   group_index <- match(data[[column]], reference)
-  rows <- lapply(seq_along(reference), function(i) {
-    group <- which(group_index == i)
+  groups <- split(seq_len(nrow(data)),
+                  factor(group_index, levels = seq_along(reference)))
+  rows <- lapply(groups, function(group) {
     make_row(expected_each, data[group[in_reference[group]], , drop = FALSE],
              sum(outside[group]), sum(!complete[group]))
   })
   out <- if (length(rows)) do.call(rbind, rows) else overall[FALSE, , drop = FALSE]
+  rownames(out) <- NULL
   out[[column]] <- reference
   out <- out[c(column, names(overall))]
   attr(out, "unassigned_rows") <- c(

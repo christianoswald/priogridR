@@ -1,6 +1,17 @@
 pg_reconcile_common_variable <- function(x, y, column, conflict) {
   left <- x[[paste0(column, ".x")]]
   right <- x[[paste0(column, ".y")]]
+  if (is.ordered(left) || is.ordered(right)) {
+    if (!is.ordered(left) || !is.ordered(right) || !identical(levels(left), levels(right))) {
+      stop("Incompatible ordered factor levels for `", column, "`.", call. = FALSE)
+    }
+  } else if (is.factor(left) && is.factor(right)) {
+    common_levels <- union(levels(left), levels(right))
+    left <- factor(as.character(left), levels = common_levels)
+    right <- factor(as.character(right), levels = common_levels)
+  } else if (is.factor(left) || is.factor(right)) {
+    stop("Incompatible factor classes for `", column, "`.", call. = FALSE)
+  }
   both <- !is.na(left) & !is.na(right)
   equal <- if (is.numeric(left) && is.numeric(right)) isTRUE(all.equal(left[both], right[both])) else identical(left[both], right[both])
   if (any(both) && !equal && conflict == "error") {
@@ -43,14 +54,18 @@ pg_bind <- function(..., along = c("rows", "variables"), id = "pgid",
   data <- lapply(objects, pg_data_component)
   invisible(pg_assert_compatible(..., check = c("grid", "crs", "time"),
                                  config = config, id = id, time = time))
-  if (is.null(time) && any(vapply(data, function(z) !is.null(pg_detect_time_column(z)), logical(1)))) {
+  if (is.null(time) && any(vapply(data, function(z) length(pg_time_candidates(z)) > 0L, logical(1)))) {
     stop("Supply `time` explicitly when binding temporal data.", call. = FALSE)
   }
   keys <- c(id, time)
   if (!all(vapply(data, function(z) identical(lapply(z[keys], class), lapply(data[[1L]][keys], class)), logical(1)))) {
     stop("Key columns have different classes.", call. = FALSE)
   }
-  lapply(data, pg_key_frame, id = id, time = time)
+  input_keys <- lapply(data, pg_key_frame, id = id, time = time)
+  if (!is.null(time) && any(vapply(input_keys, anyDuplicated, integer(1)) > 0L)) {
+    stop("Duplicate keys within a temporal input; choose a finer time key or aggregate first.",
+         call. = FALSE)
+  }
 
   if (along == "rows") {
     columns <- unique(unlist(lapply(data, names), use.names = FALSE))
@@ -58,6 +73,10 @@ pg_bind <- function(..., along = c("rows", "variables"), id = "pgid",
       present <- which(vapply(data, function(z) column %in% names(z), logical(1)))
       classes <- unique(vapply(data[present], function(z) paste(class(z[[column]]), collapse = "/"), character(1)))
       if (length(classes) > 1L) stop("Column `", column, "` has incompatible classes.", call. = FALSE)
+      if (is.ordered(data[[present[[1L]]]][[column]]) &&
+          length(unique(lapply(data[present], function(z) levels(z[[column]])))) > 1L) {
+        stop("Incompatible ordered factor levels for `", column, "`.", call. = FALSE)
+      }
       if (all(vapply(data[present], function(z) is.factor(z[[column]]), logical(1)))) {
         levels_all <- unique(unlist(lapply(data[present], function(z) levels(z[[column]]))))
         data[present] <- lapply(data[present], function(z) {

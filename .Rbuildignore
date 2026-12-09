@@ -13,3 +13,4 @@
 ^_pkgdown\.yml$
 ^FUNCTIONS\.md$
 ^data-raw$
+^benchmarks$

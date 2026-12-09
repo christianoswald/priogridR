@@ -102,7 +102,8 @@ counts_by_type
 ```
 
 Use `keep_empty = TRUE` only if a zero for an unrepresented cell is
-justified by the source coverage. Unobserved cells receive zero only for `count`,
+justified by the source coverage. If monitoring differs across periods,
+use the actual cell-period coverage mask rather than the whole grid. Unobserved cells receive zero only for `count`,
 `presence`, and `sum`. Missing means, minima, and maxima remain missing because
 zero would have a different substantive meaning.
 

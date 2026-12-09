@@ -29,8 +29,12 @@ pg_grid_metadata <- function(config) {
   )
 }
 
+pg_time_candidates <- function(x) {
+  intersect(c("measurement_date", "date", "yearmonth", "year", "month", "time"), names(x))
+}
+
 pg_detect_time_column <- function(x) {
-  candidates <- intersect(c("measurement_date", "date", "yearmonth", "year", "month", "time"), names(x))
+  candidates <- pg_time_candidates(x)
   if (length(candidates) == 1L) candidates else NULL
 }
 

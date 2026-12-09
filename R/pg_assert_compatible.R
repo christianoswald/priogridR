@@ -33,6 +33,9 @@ pg_assert_compatible <- function(...,
     for (object in objects) {
       if (is.data.frame(object) || inherits(object, "pg_result")) {
         data <- pg_data_component(object)
+        if (is.null(time) && length(pg_time_candidates(data)) > 1L) {
+          stop("Supply `time` explicitly when temporal columns are ambiguous.", call. = FALSE)
+        }
         keys <- pg_key_frame(data, id, time %||% pg_detect_time_column(data))
         key_classes[[length(key_classes) + 1L]] <- lapply(keys, class)
         if (anyDuplicated(keys)) problems <- c(problems, "Duplicate keys prevent compatibility.")

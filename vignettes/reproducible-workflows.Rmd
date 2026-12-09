@@ -51,19 +51,27 @@ pg_describe(climate, time = "year", config = config)
 ## Separate coverage from missingness
 
 Coverage uses the six configured cells and two requested years as its explicit
-reference. Missingness, by contrast, uses only rows that actually exist.
+reference. Add one missing-value row outside the requested years and
+one row without a cell ID to see why the two summaries can differ.
 
 ```{r quality}
+audit_input <- rbind(climate, data.frame(
+  pgid = c(1, NA_real_), year = c(2019, 2020), temperature = NA_real_
+))
 pg_coverage(
-  climate,
+  audit_input,
   time = "year",
   variables = "temperature",
   config = config,
   reference_time = 2020:2021
 )
 
-pg_missingness(climate, variables = "temperature", time = "year")
+pg_missingness(audit_input, variables = "temperature", time = "year")
 ```
+
+The coverage summary separates absent reference keys, missing measurements
+on observed reference rows, rows outside the reference, and incomplete keys.
+The missingness summary counts missing measurements across the supplied rows.
 
 An absent row does not imply a measured zero. Use `pg_complete_panel()` only
 when a complete panel is substantively required, and provide `fill` values
@@ -81,6 +89,15 @@ grids. Matching cell numbers alone is not enough:
 other_grid <- priogrid::pg_config(nrow = 3, ncol = 3, verbose = FALSE)
 pg_compare(climate, population, time = "year",
            config_x = config, config_y = other_grid)$compatibility_error
+```
+
+Without stored or supplied grid definitions, the comparison can still
+match keys, but compatibility is **unverified**, not confirmed.
+
+```{r unverified-grid}
+unverified <- pg_compare(climate, population, time = "year")
+unverified$compatible
+unverified$compatibility_error
 ```
 
 For these fixtures, both source tables were actually constructed for the

@@ -1,3 +1,5 @@
+pg_read_raster_time <- function(raster) terra::time(raster)
+
 #' Convert NetCDF data to PRIO-GRID
 #'
 #' @param x A NetCDF path or `SpatRaster` opened from NetCDF.
@@ -72,7 +74,7 @@ pg_from_netcdf <- function(
     raster <- raster[[layer]]
   }
   if (is.null(time)) {
-    raster_time <- try(terra::time(raster), silent = TRUE)
+    raster_time <- try(pg_read_raster_time(raster), silent = TRUE)
     valid_time <- !inherits(raster_time, "try-error") &&
       length(raster_time) == terra::nlyr(raster) &&
       !all(is.na(raster_time))

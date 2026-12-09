@@ -98,6 +98,10 @@ pg_paths(root = tempdir())
 
 Pass `create = TRUE` when the directories should be created.
 
+Decide where you can interpret the absence of records as zero before
+requesting a complete grid. A file with no records for a cell cannot by
+itself distinguish no events from no monitoring.
+
 ## Conversion results
 
 Conversion functions can return:

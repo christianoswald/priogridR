@@ -27,7 +27,7 @@ pg_compare <- function(x, y, id = "pgid", time = NULL, variables = NULL,
     stop("`tolerance` must be one non-negative number.", call. = FALSE)
   }
   a <- pg_data_component(x); b <- pg_data_component(y)
-  if (is.null(time) && (!is.null(pg_detect_time_column(a)) || !is.null(pg_detect_time_column(b)))) {
+  if (is.null(time) && (length(pg_time_candidates(a)) || length(pg_time_candidates(b)))) {
     stop("Supply `time` explicitly when comparing temporal data.", call. = FALSE)
   }
   keys <- c(id, time)

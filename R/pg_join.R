@@ -42,6 +42,18 @@ pg_join <- function(
   if (!is.character(suffix) || length(suffix) != 2L || anyNA(suffix)) {
     stop("`suffix` must contain two character strings.", call. = FALSE)
   }
+  left <- names(x)[!names(x) %in% by]
+  right <- names(y)[!names(y) %in% by]
+  common <- intersect(left, right)
+  if (length(common)) {
+    left[left %in% common] <- paste0(left[left %in% common], suffix[1L])
+    right[right %in% common] <- paste0(right[right %in% common], suffix[2L])
+  }
+  output_names <- c(by, left, right)
+  collisions <- unique(output_names[duplicated(output_names)])
+  if (length(collisions)) {
+    stop("Join output names collide: ", paste(collisions, collapse = ", "), call. = FALSE)
+  }
   check_join_keys(x, by, "x")
   check_join_keys(y, by, "y")
   duplicate_x <- anyDuplicated(x[by]) > 0L
@@ -72,8 +84,11 @@ pg_join <- function(
     stop("Unmatched keys detected (`x`: ", unmatched_x, ", `y`: ",
          unmatched_y, ").", call. = FALSE)
   }
-  x_order <- unique_helper_name(c(x, y), ".pg_x_order")
-  y_order <- unique_helper_name(c(x, y), ".pg_y_order")
+  reserved <- stats::setNames(vector("list", length(output_names)), output_names)
+  occupied <- c(x, y, reserved)
+  x_order <- unique_helper_name(occupied, ".pg_x_order")
+  occupied[[x_order]] <- TRUE
+  y_order <- unique_helper_name(occupied, ".pg_y_order")
   x[[x_order]] <- seq_len(nrow(x))
   y[[y_order]] <- seq_len(nrow(y))
   output <- merge(

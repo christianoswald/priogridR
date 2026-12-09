@@ -50,6 +50,16 @@ jobs:
             ${{ matrix.config.extra }}
           needs: check
 
+      - name: Run real raster and NetCDF integration checks
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        shell: bash
+        env:
+          PRIOGRIDR_RUN_RASTER_INTEGRATION: 'true'
+        run: |
+          export R_USER_CONFIG_DIR="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$R_USER_CONFIG_DIR"
+          Rscript --vanilla -e 'stopifnot(requireNamespace("ncdf4", quietly = TRUE)); testthat::test_local(filter = "^raster-integration$")'
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true

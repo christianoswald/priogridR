@@ -174,6 +174,7 @@ lag_at_focal <- function(values, na_rm = FALSE) {
                  na_rm = na_rm, config = config)$events_spatial_lag[1]
 }
 complete_lag <- lag_at_focal(local_values)
+stopifnot(isTRUE(all.equal(complete_lag, 5)))
 local_values$events[2] <- NA
 c(complete = complete_lag, strict = lag_at_focal(local_values),
   omit = lag_at_focal(local_values, na_rm = TRUE))

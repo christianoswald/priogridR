@@ -102,6 +102,8 @@ panel <- pg_complete_panel(
   config = config
 )
 panel
+stopifnot(nrow(panel) == length(cells) * 2L,
+          sum(is.na(panel$events)) == 1L)
 ```
 
 ## Join variables safely
