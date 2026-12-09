@@ -58,6 +58,8 @@ jobs:
         run: |
           export R_USER_CONFIG_DIR="$(mktemp -d)"
           export XDG_CONFIG_HOME="$R_USER_CONFIG_DIR"
+          # priogrid can retain the cache path from dependency installation.
+          mkdir -p "$HOME/.config/R-priogrid"
           Rscript --vanilla -e 'stopifnot(requireNamespace("ncdf4", quietly = TRUE)); testthat::test_local(filter = "^raster-integration$")'
 
       - uses: r-lib/actions/check-r-package@v2
