@@ -49,27 +49,36 @@ pg_describe(climate, time = "year", config = config)
 ## Separate coverage from missingness
 
 Coverage uses the six configured cells and two requested years as its
-explicit reference. Missingness, by contrast, uses only rows that
-actually exist.
+explicit reference. Add one missing-value row outside the requested
+years and one row without a cell ID to see why the two summaries can
+differ.
 
 ``` r
 
+audit_input <- rbind(climate, data.frame(
+  pgid = c(1, NA_real_), year = c(2019, 2020), temperature = NA_real_
+))
 pg_coverage(
-  climate,
+  audit_input,
   time = "year",
   variables = "temperature",
   config = config,
   reference_time = 2020:2021
 )
 #>   n_expected n_present n_structurally_absent n_outside_reference
-#> 1         12         4                     8                   0
+#> 1         12         4                     8                   1
 #>   n_incomplete_keys n_observed_missing coverage_share
-#> 1                 0                  1      0.3333333
+#> 1                 1                  1      0.3333333
 
-pg_missingness(climate, variables = "temperature", time = "year")
+pg_missingness(audit_input, variables = "temperature", time = "year")
 #>      variable n_observed n_missing n_non_missing missing_share
-#> 1 temperature          4         1             3          0.25
+#> 1 temperature          6         3             3           0.5
 ```
+
+The coverage summary separates absent reference keys, missing
+measurements on observed reference rows, rows outside the reference, and
+incomplete keys. The missingness summary counts missing measurements
+across the supplied rows.
 
 An absent row does not imply a measured zero. Use
 [`pg_complete_panel()`](https://christianoswald.github.io/priogridR/reference/pg_complete_panel.md)
@@ -92,6 +101,18 @@ other_grid <- priogrid::pg_config(nrow = 3, ncol = 3, verbose = FALSE)
 pg_compare(climate, population, time = "year",
            config_x = config, config_y = other_grid)$compatibility_error
 #> [1] "Grid definitions differ between object 1 and object 2."
+```
+
+Without stored or supplied grid definitions, the comparison can still
+match keys, but compatibility is **unverified**, not confirmed.
+
+``` r
+
+unverified <- pg_compare(climate, population, time = "year")
+unverified$compatible
+#> [1] NA
+unverified$compatibility_error
+#> [1] "Grid compatibility cannot be established; comparisons are by supplied keys only."
 ```
 
 For these fixtures, both source tables were actually constructed for the

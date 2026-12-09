@@ -111,19 +111,23 @@ directory:
 
 pg_paths(root = tempdir())
 #> $root
-#> [1] "/tmp/RtmpOecnsq"
+#> [1] "/tmp/RtmpWfFEEt"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpOecnsq/data/raw"
+#> [1] "/tmp/RtmpWfFEEt/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpOecnsq/data/processed"
+#> [1] "/tmp/RtmpWfFEEt/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpOecnsq/data/temp"
+#> [1] "/tmp/RtmpWfFEEt/data/temp"
 ```
 
 Pass `create = TRUE` when the directories should be created.
+
+Decide where you can interpret the absence of records as zero before
+requesting a complete grid. A file with no records for a cell cannot by
+itself distinguish no events from no monitoring.
 
 ## Conversion results
 

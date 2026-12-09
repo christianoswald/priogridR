@@ -41,27 +41,11 @@ config <- priogrid::pg_config(
   verbose = FALSE
 )
 
-precipitation <- terra::rast(
-  nrows = 36,
-  ncols = 72,
-  nlyrs = 2,
-  xmin = -180,
-  xmax = 180,
-  ymin = -90,
-  ymax = 90,
-  crs = "EPSG:4326"
-)
-precipitation_xy <- terra::xyFromCell(
-  precipitation[[1]],
-  seq_len(terra::ncell(precipitation))
-)
-base_precipitation <-
-  80 + 0.7 * (90 - abs(precipitation_xy[, "y"])) +
-  0.08 * precipitation_xy[, "x"]
-terra::values(precipitation) <- cbind(
-  base_precipitation,
-  base_precipitation + 12
-)
+fixture <- new.env()
+sys.source(system.file("examples", "raster-fixture.R", package = "priogridR"),
+           envir = fixture)
+first_layer <- fixture$pg_example_raster()
+precipitation <- c(first_layer, first_layer + 20)
 ```
 
 Supply explicit dates when the object does not contain reliable time
@@ -103,6 +87,10 @@ inferred <- pg_from_netcdf(nc_file, "precipitation", aggregation = "mean",
 overridden <- pg_from_netcdf(nc_file, "precipitation", aggregation = "mean",
                              time = dates, config = config)
 stopifnot(isTRUE(all.equal(inferred, overridden)))
+centres <- pg_coords_from_id(inferred$pgid, config = config)
+expected <- 2.5 + 10 * (centres$xcoord > 0) +
+  20 * (as.Date(inferred$measurement_date) == dates[2])
+stopifnot(isTRUE(all.equal(inferred$precipitation, expected, tolerance = 1e-6)))
 head(inferred)
 ```
 
@@ -160,6 +148,40 @@ layer names,
 result, units, calendar, and source documentation before conversion. For
 monthly data, define a monthly `pg_config()` and supply one date per
 selected month when automatic time recovery is incomplete.
+
+For a concrete monthly example, read the configured intervals first and
+check what the labels represent. Here the two source timestamps are
+inside the last two configured intervals, and the output uses their end
+dates.
+
+``` r
+
+monthly <- priogrid::pg_config(
+  nrow = 18, ncol = 36, temporal_resolution = "1 month",
+  start_date = as.Date("2020-01-31"), end_date = as.Date("2020-04-30"),
+  verbose = FALSE
+)
+intervals <- tail(priogrid::pg_date_intervals(config = monthly), 2)
+monthly_labels <- as.Date(lubridate::int_end(intervals))
+source_dates <- monthly_labels - 1
+data.frame(source_date = source_dates, measurement_date = monthly_labels)
+#>   source_date measurement_date
+#> 1  2020-03-30       2020-03-31
+#> 2  2020-04-29       2020-04-30
+```
+
+``` r
+
+monthly_data <- pg_from_netcdf(
+  precipitation, "precipitation", aggregation = "mean",
+  time = source_dates, config = monthly
+)
+sort(unique(monthly_data$measurement_date))
+```
+
+If two observations belong to one month, aggregate them before
+conversion using a rule appropriate to the variable; changing a
+timestamp to force two output rows would misrepresent the source.
 
 Use `na_values` for encoded missing values:
 

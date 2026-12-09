@@ -133,6 +133,8 @@ panel
 #> 6   54 2021      0
 #> 7   32 2021      0
 #> 8   46 2021     NA
+stopifnot(nrow(panel) == length(cells) * 2L,
+          sum(is.na(panel$events)) == 1L)
 ```
 
 ## Join variables safely

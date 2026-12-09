@@ -52,3 +52,25 @@ writing outside locations explicitly selected by the user.
 ## Code of conduct
 
 Participation in this project is governed by `CODE_OF_CONDUCT.md`.
+
+# Running the raster checks and coverage benchmark
+
+The regular test suite uses mocked raster alignment. To exercise real
+alignment and a file-backed NetCDF fixture, run the opt-in integration
+test from the repository root in an isolated R process and configuration
+directory (it changes the upstream `priogrid` raw-data folder for that
+process):
+
+``` bash
+export R_USER_CONFIG_DIR="$(mktemp -d)"
+export XDG_CONFIG_HOME="$R_USER_CONFIG_DIR"
+PRIOGRIDR_RUN_RASTER_INTEGRATION=true Rscript --vanilla \
+  -e 'testthat::test_local(filter = "^raster-integration$")'
+```
+
+Install the suggested `ncdf4` package first. Ubuntu release CI runs this
+check as a separate step. For coverage timing, run
+`Rscript benchmarks/coverage.R regional` against each installed version
+in separate libraries before trying the more expensive `global` case.
+The global fixture is deliberately large and may be slow on versions
+before 0.9.3.

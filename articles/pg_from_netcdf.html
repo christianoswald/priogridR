@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting NetCDF data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/pg_from_netcdf.Rmd" class="external-link"><code>vignettes/pg_from_netcdf.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_netcdf.Rmd" class="external-link"><code>vignettes/pg_from_netcdf.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_netcdf.Rmd</code></div>
     </div>
 
@@ -107,27 +107,11 @@ conversion path.</p>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">precipitation</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span></span>
-<span>  nrows <span class="op">=</span> <span class="fl">36</span>,</span>
-<span>  ncols <span class="op">=</span> <span class="fl">72</span>,</span>
-<span>  nlyrs <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  xmin <span class="op">=</span> <span class="op">-</span><span class="fl">180</span>,</span>
-<span>  xmax <span class="op">=</span> <span class="fl">180</span>,</span>
-<span>  ymin <span class="op">=</span> <span class="op">-</span><span class="fl">90</span>,</span>
-<span>  ymax <span class="op">=</span> <span class="fl">90</span>,</span>
-<span>  crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">precipitation_xy</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/xyCellFrom.html" class="external-link">xyFromCell</a></span><span class="op">(</span></span>
-<span>  <span class="va">precipitation</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncell</a></span><span class="op">(</span><span class="va">precipitation</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">base_precipitation</span> <span class="op">&lt;-</span></span>
-<span>  <span class="fl">80</span> <span class="op">+</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="op">(</span><span class="fl">90</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">precipitation_xy</span><span class="op">[</span>, <span class="st">"y"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fl">0.08</span> <span class="op">*</span> <span class="va">precipitation_xy</span><span class="op">[</span>, <span class="st">"x"</span><span class="op">]</span></span>
-<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">precipitation</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
-<span>  <span class="va">base_precipitation</span>,</span>
-<span>  <span class="va">base_precipitation</span> <span class="op">+</span> <span class="fl">12</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">fixture</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/environment.html" class="external-link">new.env</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sys.source.html" class="external-link">sys.source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"raster-fixture.R"</span>, package <span class="op">=</span> <span class="st">"priogridR"</span><span class="op">)</span>,</span>
+<span>           envir <span class="op">=</span> <span class="va">fixture</span><span class="op">)</span></span>
+<span><span class="va">first_layer</span> <span class="op">&lt;-</span> <span class="va">fixture</span><span class="op">$</span><span class="fu">pg_example_raster</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">precipitation</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">first_layer</span>, <span class="va">first_layer</span> <span class="op">+</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
 <p>Supply explicit dates when the object does not contain reliable time
 metadata:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -164,6 +148,10 @@ documentation build.</p>
 <span><span class="va">overridden</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_netcdf.html">pg_from_netcdf</a></span><span class="op">(</span><span class="va">nc_file</span>, <span class="st">"precipitation"</span>, aggregation <span class="op">=</span> <span class="st">"mean"</span>,</span>
 <span>                             time <span class="op">=</span> <span class="va">dates</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">inferred</span>, <span class="va">overridden</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">centres</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_coords_from_id.html">pg_coords_from_id</a></span><span class="op">(</span><span class="va">inferred</span><span class="op">$</span><span class="va">pgid</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">expected</span> <span class="op">&lt;-</span> <span class="fl">2.5</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="op">(</span><span class="va">centres</span><span class="op">$</span><span class="va">xcoord</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fl">20</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">inferred</span><span class="op">$</span><span class="va">measurement_date</span><span class="op">)</span> <span class="op">==</span> <span class="va">dates</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">inferred</span><span class="op">$</span><span class="va">precipitation</span>, <span class="va">expected</span>, tolerance <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">inferred</span><span class="op">)</span></span></code></pre></div>
 <p>Only override dates after verifying the file’s metadata and source
 documentation; the example supplies the same dates to check
@@ -209,8 +197,34 @@ the layer names, <code><a href="https://rspatial.github.io/terra/reference/time.
 source documentation before conversion. For monthly data, define a
 monthly <code>pg_config()</code> and supply one date per selected month
 when automatic time recovery is incomplete.</p>
-<p>Use <code>na_values</code> for encoded missing values:</p>
+<p>For a concrete monthly example, read the configured intervals first
+and check what the labels represent. Here the two source timestamps are
+inside the last two configured intervals, and the output uses their end
+dates.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">monthly</span> <span class="op">&lt;-</span> <span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_config.html" class="external-link">pg_config</a></span><span class="op">(</span></span>
+<span>  nrow <span class="op">=</span> <span class="fl">18</span>, ncol <span class="op">=</span> <span class="fl">36</span>, temporal_resolution <span class="op">=</span> <span class="st">"1 month"</span>,</span>
+<span>  start_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-01-31"</span><span class="op">)</span>, end_date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-04-30"</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">priogrid</span><span class="fu">::</span><span class="fu"><a href="http://prio-data.github.io/priogrid/reference/pg_date_intervals.html" class="external-link">pg_date_intervals</a></span><span class="op">(</span>config <span class="op">=</span> <span class="va">monthly</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">monthly_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu">lubridate</span><span class="fu">::</span><span class="fu"><a href="https://lubridate.tidyverse.org/reference/interval.html" class="external-link">int_end</a></span><span class="op">(</span><span class="va">intervals</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">source_dates</span> <span class="op">&lt;-</span> <span class="va">monthly_labels</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>source_date <span class="op">=</span> <span class="va">source_dates</span>, measurement_date <span class="op">=</span> <span class="va">monthly_labels</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   source_date measurement_date</span></span>
+<span><span class="co">#&gt; 1  2020-03-30       2020-03-31</span></span>
+<span><span class="co">#&gt; 2  2020-04-29       2020-04-30</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">monthly_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_netcdf.html">pg_from_netcdf</a></span><span class="op">(</span></span>
+<span>  <span class="va">precipitation</span>, <span class="st">"precipitation"</span>, aggregation <span class="op">=</span> <span class="st">"mean"</span>,</span>
+<span>  time <span class="op">=</span> <span class="va">source_dates</span>, config <span class="op">=</span> <span class="va">monthly</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">monthly_data</span><span class="op">$</span><span class="va">measurement_date</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>If two observations belong to one month, aggregate them before
+conversion using a rule appropriate to the variable; changing a
+timestamp to force two output rows would misrepresent the source.</p>
+<p>Use <code>na_values</code> for encoded missing values:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">precipitation_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_netcdf.html">pg_from_netcdf</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="st">"data/raw/precipitation.nc"</span>,</span>
 <span>  variable <span class="op">=</span> <span class="st">"precipitation"</span>,</span>

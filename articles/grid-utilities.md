@@ -78,6 +78,7 @@ neighbor_ids <- pg_neighbors(
   ncol = 4,
   wrap_longitude = FALSE
 )
+stopifnot(length(neighbor_ids) == 8L, !6L %in% neighbor_ids)
 neighborhood <- data.frame(
   pgid = 1:12,
   relationship = factor(

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting point and event data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/pg_from_points.Rmd" class="external-link"><code>vignettes/pg_from_points.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_points.Rmd" class="external-link"><code>vignettes/pg_from_points.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_points.Rmd</code></div>
     </div>
 
@@ -174,10 +174,12 @@ example by event type. Grouped results support
 <span><span class="co">#&gt; 3  561       2021-12-31          A           1</span></span>
 <span><span class="co">#&gt; 4  561       2021-12-31          B           1</span></span></code></pre></div>
 <p>Use <code>keep_empty = TRUE</code> only if a zero for an
-unrepresented cell is justified by the source coverage. Unobserved cells
-receive zero only for <code>count</code>, <code>presence</code>, and
-<code>sum</code>. Missing means, minima, and maxima remain missing
-because zero would have a different substantive meaning.</p>
+unrepresented cell is justified by the source coverage. If monitoring
+differs across periods, use the actual cell-period coverage mask rather
+than the whole grid. Unobserved cells receive zero only for
+<code>count</code>, <code>presence</code>, and <code>sum</code>. Missing
+means, minima, and maxima remain missing because zero would have a
+different substantive meaning.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">complete_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_points.html">pg_from_points</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">events</span>,</span>

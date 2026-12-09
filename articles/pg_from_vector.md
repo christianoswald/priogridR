@@ -163,8 +163,10 @@ the s2 engine. The package stops with an informative error rather than
 silently using planar degree-based measurements.
 
 Length outputs are measured in metres, polygon area outputs in square
-metres, and coverage is a unitless share of a target cell. A grouped
-temporal point summary can be requested explicitly:
+metres, and coverage is a unitless share of a target cell. A footprint
+describes where supplied features overlap the grid; it does not
+establish that the remaining area was surveyed. A grouped temporal point
+summary can be requested explicitly:
 
 ``` r
 

@@ -36,21 +36,10 @@ config <- priogrid::pg_config(
   verbose = FALSE
 )
 
-temperature <- terra::rast(
-  nrows = 36,
-  ncols = 72,
-  xmin = -180,
-  xmax = 180,
-  ymin = -90,
-  ymax = 90,
-  crs = "EPSG:4326"
-)
-source_xy <- terra::xyFromCell(
-  temperature,
-  seq_len(terra::ncell(temperature))
-)
-terra::values(temperature) <-
-  28 - 0.22 * abs(source_xy[, "y"]) + 0.015 * source_xy[, "x"]
+fixture <- new.env()
+sys.source(system.file("examples", "raster-fixture.R", package = "priogridR"),
+           envir = fixture)
+temperature <- fixture$pg_example_raster()
 ```
 
 Convert the raster and request tabular output. In an aligned, nested
@@ -70,15 +59,18 @@ temperature_pg <- pg_from_raster(
 )
 
 head(temperature_pg)
-reference <- terra::aggregate(temperature, fact = 2, fun = "mean")
 centres <- pg_coords_from_id(temperature_pg$pgid, config = config)
-expected <- terra::extract(reference, as.matrix(centres[c("xcoord", "ycoord")]))
-stopifnot(nrow(temperature_pg) == terra::ncell(reference),
-          isTRUE(all.equal(temperature_pg$temperature, expected[[1]],
+expected <- 2.5 + 10 * (centres$xcoord > 0)
+stopifnot(nrow(temperature_pg) == 648L,
+          isTRUE(all.equal(temperature_pg$temperature, expected,
                            tolerance = 1e-6)))
 ```
 
 ## Choosing an aggregation rule
+
+Each target cell averages source values 1, 2, 3, and 4, with 10 added to
+each value in the east. The expected means are 2.5 and 12.5. The real
+raster integration test uses this same fixture.
 
 The source raster above has four times as many cells as the target grid,
 so the conversion genuinely aggregates a finer surface rather than

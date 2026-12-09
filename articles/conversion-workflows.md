@@ -77,9 +77,10 @@ categories.
 `priogridR` distinguishes a cell with no source observations from an
 observed group whose source values are all missing. With
 `keep_empty = TRUE`, an unobserved cell receives zero for point counts,
-presence indicators, and sums, because zero is meaningful for those
-aggregations. An observed group containing only missing source values
-remains `NA`; it is not silently converted to zero.
+presence indicators, and sums, only when the coverage design justifies
+interpreting no records as zero. Use the actual monitoring frame, which
+can vary by cell and period. An observed group containing only missing
+source values remains `NA`; it is not silently converted to zero.
 
 Rows with missing values in an explicit `group_columns` variable are
 retained as a missing-value group. This prevents observations from

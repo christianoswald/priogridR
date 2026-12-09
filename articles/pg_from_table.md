@@ -98,6 +98,10 @@ Three rules are available:
   rule takes the unweighted mean of their available values; it does not
   select a dominant polygon.
 
+A missing source-region observation is not a zero, even when the polygon
+exists. Check observation coverage for each period before interpreting a
+region or cell with no reported value.
+
 These rules encode different assumptions. Area weighting does not
 account for within-polygon population distribution, land use, or other
 spatial heterogeneity unless that information is supplied separately.

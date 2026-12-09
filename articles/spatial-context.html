@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Spatial context</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-context.Rmd</code></div>
     </div>
 
@@ -316,6 +316,7 @@ yields <code>(4 + 6 + 8) / 4 = 4.5</code>: the original weights are
 <span>                 na_rm <span class="op">=</span> <span class="va">na_rm</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span><span class="op">$</span><span class="va">events_spatial_lag</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">complete_lag</span> <span class="op">&lt;-</span> <span class="fu">lag_at_focal</span><span class="op">(</span><span class="va">local_values</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">complete_lag</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">local_values</span><span class="op">$</span><span class="va">events</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>complete <span class="op">=</span> <span class="va">complete_lag</span>, strict <span class="op">=</span> <span class="fu">lag_at_focal</span><span class="op">(</span><span class="va">local_values</span><span class="op">)</span>,</span>
 <span>  omit <span class="op">=</span> <span class="fu">lag_at_focal</span><span class="op">(</span><span class="va">local_values</span>, na_rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>

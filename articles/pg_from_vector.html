@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting vector data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/pg_from_vector.Rmd" class="external-link"><code>vignettes/pg_from_vector.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_vector.Rmd" class="external-link"><code>vignettes/pg_from_vector.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_vector.Rmd</code></div>
     </div>
 
@@ -222,8 +222,10 @@ limits output to <code>return = "data"</code>.</p>
 the s2 engine. The package stops with an informative error rather than
 silently using planar degree-based measurements.</p>
 <p>Length outputs are measured in metres, polygon area outputs in square
-metres, and coverage is a unitless share of a target cell. A grouped
-temporal point summary can be requested explicitly:</p>
+metres, and coverage is a unitless share of a target cell. A footprint
+describes where supplied features overlap the grid; it does not
+establish that the remaining area was surveyed. A grouped temporal point
+summary can be requested explicitly:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">point_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_vector.html">pg_from_vector</a></span><span class="op">(</span></span>
 <span>  <span class="va">points</span>,</span>

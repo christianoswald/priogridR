@@ -21,16 +21,16 @@ project_root <- tempfile("priogridR-vignette-")
 paths <- pg_paths(project_root, create = TRUE)
 paths
 #> $root
-#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c"
+#> [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/raw"
+#> [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/processed"
+#> [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/temp"
+#> [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/temp"
 ```
 
 The returned list can be passed directly to
@@ -148,7 +148,10 @@ scale:
 ``` r
 
 covered <- event_data
-unknown <- event_data[event_data$event_count > 0, ]
+unknown <- pg_from_points(
+  events, "event_count", longitude = "longitude", latitude = "latitude",
+  aggregation = "count", keep_empty = FALSE, config = config
+)
 comparison_data <- rbind(
   transform(covered, coverage = "Complete monitoring assumed"),
   transform(unknown, coverage = "Unrepresented cells left unknown")
@@ -188,8 +191,11 @@ map +
 ![](results-output-visualization_files/figure-html/customize-1.png)
 
 The left panel assigns zeros on the assumption that every cell was
-monitored. The right panel leaves unrepresented cells unknown (grey). An
-absence of records alone does not justify choosing the left panel.
+monitored. The right panel leaves unrepresented cells unknown (grey). It
+is built from the original event records, not by deleting zeros. If a
+separate coverage mask establishes that a cell was monitored, retain its
+genuine zero count. An absence of records alone does not justify
+choosing the left panel.
 
 Temporary example files are removed when the R session ends. In a real
 project, use a persistent project root and keep raw and processed data

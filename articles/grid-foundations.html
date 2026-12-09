@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Grid foundations</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/grid-foundations.Rmd" class="external-link"><code>vignettes/grid-foundations.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/grid-foundations.Rmd" class="external-link"><code>vignettes/grid-foundations.Rmd</code></a></small>
       <div class="d-none name"><code>grid-foundations.Rmd</code></div>
     </div>
 
@@ -188,7 +188,9 @@ is unknown, omit <code>fill</code> instead.</p>
 <span><span class="co">#&gt; 5   40 2021      0</span></span>
 <span><span class="co">#&gt; 6   54 2021      0</span></span>
 <span><span class="co">#&gt; 7   32 2021      0</span></span>
-<span><span class="co">#&gt; 8   46 2021     NA</span></span></code></pre></div>
+<span><span class="co">#&gt; 8   46 2021     NA</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cells</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2L</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">panel</span><span class="op">$</span><span class="va">events</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="join-variables-safely">Join variables safely<a class="anchor" aria-label="anchor" href="#join-variables-safely"></a>

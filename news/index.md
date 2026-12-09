@@ -1,5 +1,18 @@
 # Changelog
 
+## priogridR 0.9.3
+
+- Preserve unordered factor labels when binding and reject incompatible
+  ordered levels.
+- Require explicit temporal keys for tables with conventional time
+  columns.
+- Reject join suffix collisions and group reference coverage without
+  rescanning the input for every cell.
+- Keep expected and structurally absent panel counts beyond the integer
+  limit.
+- Extend regression tests, raster integration checks, and worked
+  vignette examples.
+
 ## priogridR 0.9.2
 
 - Preserve stored grids in compatibility checks and report unverified

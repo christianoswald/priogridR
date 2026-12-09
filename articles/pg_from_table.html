@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Converting geographically indexed tables</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/pg_from_table.Rmd" class="external-link"><code>vignettes/pg_from_table.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/pg_from_table.Rmd" class="external-link"><code>vignettes/pg_from_table.Rmd</code></a></small>
       <div class="d-none name"><code>pg_from_table.Rmd</code></div>
     </div>
 
@@ -170,6 +170,9 @@ source polygon. When several source polygons contribute to one cell,
 this rule takes the unweighted mean of their available values; it does
 not select a dominant polygon.</li>
 </ul>
+<p>A missing source-region observation is not a zero, even when the
+polygon exists. Check observation coverage for each period before
+interpreting a region or cell with no reported value.</p>
 <p>These rules encode different assumptions. Area weighting does not
 account for within-polygon population distribution, land use, or other
 spatial heterogeneity unless that information is supplied

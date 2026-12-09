@@ -173,9 +173,13 @@ transferred
 ```
 
 Each output variable receives a `_coverage` column. It is the share of
-the relevant allocation weight represented by non-missing values. With
-`na_rm = FALSE`, incomplete coverage produces a missing estimate but the
-coverage diagnostic remains available.
+the relevant allocation weight represented by non-missing values. Do not
+confuse this with the crosswalk’s `cell_fraction`: that fraction
+allocates a source cell’s total, while `_coverage` measures data support
+for the target estimate. A partially allocated source can still have
+complete measurement coverage. With `na_rm = FALSE`, incomplete coverage
+produces a missing estimate but the coverage diagnostic remains
+available.
 
 If the study covers only region A, do not renormalize its fractions to
 one: doing so would assign populations outside the study area to region

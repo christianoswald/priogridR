@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,8 +42,9 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.svg" class="logo" alt=""><h1>Contributing to priogridR</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
     </div>
+
 
 <div id="contributing-to-priogridr" class="section level1">
 
@@ -84,6 +85,16 @@
 <p>Participation in this project is governed by <code>CODE_OF_CONDUCT.md</code>.</p>
 </div>
 </div>
+<div class="section level1">
+<h1 id="running-the-raster-checks-and-coverage-benchmark">Running the raster checks and coverage benchmark<a class="anchor" aria-label="anchor" href="#running-the-raster-checks-and-coverage-benchmark"></a></h1>
+<p>The regular test suite uses mocked raster alignment. To exercise real alignment and a file-backed NetCDF fixture, run the opt-in integration test from the repository root in an isolated R process and configuration directory (it changes the upstream <code>priogrid</code> raw-data folder for that process):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="bu">export</span> <span class="va">R_USER_CONFIG_DIR</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="bu">export</span> <span class="va">XDG_CONFIG_HOME</span><span class="op">=</span><span class="st">"</span><span class="va">$R_USER_CONFIG_DIR</span><span class="st">"</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="va">PRIOGRIDR_RUN_RASTER_INTEGRATION</span><span class="op">=</span>true <span class="ex">Rscript</span> <span class="at">--vanilla</span> <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">-e</span> <span class="st">'testthat::test_local(filter = "^raster-integration$")'</span></span></code></pre></div>
+<p>Install the suggested <code>ncdf4</code> package first. Ubuntu release CI runs this check as a separate step. For coverage timing, run <code>Rscript benchmarks/coverage.R regional</code> against each installed version in separate libraries before trying the more expensive <code>global</code> case. The global fixture is deliberately large and may be slow on versions before 0.9.3.</p>
+</div>
+
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

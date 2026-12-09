@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Results, output, and visualization</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.2/vignettes/results-output-visualization.Rmd" class="external-link"><code>vignettes/results-output-visualization.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/results-output-visualization.Rmd" class="external-link"><code>vignettes/results-output-visualization.Rmd</code></a></small>
       <div class="d-none name"><code>results-output-visualization.Rmd</code></div>
     </div>
 
@@ -92,16 +92,16 @@ temporary data paths without changing the working directory.</p>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_paths.html">pg_paths</a></span><span class="op">(</span><span class="va">project_root</span>, create <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">paths</span></span>
 <span><span class="co">#&gt; $root</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $raw</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/raw"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/raw"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $processed</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/processed"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/processed"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $temporary</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpR6FGMJ/priogridR-vignette-3c6d774c008c/data/temp"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "/tmp/RtmpLGXKMS/priogridR-vignette-3dce3132576f/data/temp"</span></span></code></pre></div>
 <p>The returned list can be passed directly to <code><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path()</a></code>
 when creating input or output filenames.</p>
 </div>
@@ -202,7 +202,10 @@ compare two coverage assumptions, use the same cell geometries and one
 shared fill scale:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">covered</span> <span class="op">&lt;-</span> <span class="va">event_data</span></span>
-<span><span class="va">unknown</span> <span class="op">&lt;-</span> <span class="va">event_data</span><span class="op">[</span><span class="va">event_data</span><span class="op">$</span><span class="va">event_count</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span></span>
+<span><span class="va">unknown</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_points.html">pg_from_points</a></span><span class="op">(</span></span>
+<span>  <span class="va">events</span>, <span class="st">"event_count"</span>, longitude <span class="op">=</span> <span class="st">"longitude"</span>, latitude <span class="op">=</span> <span class="st">"latitude"</span>,</span>
+<span>  aggregation <span class="op">=</span> <span class="st">"count"</span>, keep_empty <span class="op">=</span> <span class="cn">FALSE</span>, config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">comparison_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">covered</span>, coverage <span class="op">=</span> <span class="st">"Complete monitoring assumed"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">unknown</span>, coverage <span class="op">=</span> <span class="st">"Unrepresented cells left unknown"</span><span class="op">)</span></span>
@@ -234,8 +237,11 @@ shared fill scale:</p>
 <span>  <span class="fu"><a href="../reference/pg_theme.html">pg_theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="results-output-visualization_files/figure-html/customize-1.png" class="r-plt" alt="" width="672"></p>
 <p>The left panel assigns zeros on the assumption that every cell was
-monitored. The right panel leaves unrepresented cells unknown (grey). An
-absence of records alone does not justify choosing the left panel.</p>
+monitored. The right panel leaves unrepresented cells unknown (grey). It
+is built from the original event records, not by deleting zeros. If a
+separate coverage mask establishes that a cell was monitored, retain its
+genuine zero count. An absence of records alone does not justify
+choosing the left panel.</p>
 <p>Temporary example files are removed when the R session ends. In a
 real project, use a persistent project root and keep raw and processed
 data in separate directories.</p>
