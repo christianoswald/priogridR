@@ -20,7 +20,9 @@ test_that("real alignment and file-backed NetCDF agree with known cell means", {
   terra::time(stack) <- dates
   nc <- file.path(folder, "fixture.nc")
   terra::writeCDF(stack, nc, varname = "surface")
-  out <- pg_from_netcdf(nc, "v", "mean", config = config, return = "result")
+  out <- pg_from_netcdf(
+    nc, "v", aggregation = "mean", config = config, return = "result"
+  )
   expect_equal(terra::time(out$raster), dates)
   expect_equal(sort(unique(as.Date(out$data$measurement_date))), dates)
   xy <- pg_coords_from_id(out$data$pgid, config = config)

@@ -107,7 +107,7 @@ test_that("raster dates are rejected before alignment", {
     pg_read_raster_time = function(x) as.Date(c("2000-12-31", NA)),
     .package = "priogridR"
   )
-  expect_error(pg_from_netcdf(c(r, r), "v", "mean", config = config),
+  expect_error(pg_from_netcdf(c(r, r), "v", aggregation = "mean", config = config),
                "incomplete")
 })
 
