@@ -36,7 +36,7 @@ antimeridian?}
 
 \item{na_rm}{Should missing and unavailable neighbor values be omitted?}
 
-\item{name}{Name of the new spatial-lag column.}
+\item{name}{Name of the new spatial-lag column. Must not already exist.}
 
 \item{config}{A PRIO-GRID configuration object.}
 }

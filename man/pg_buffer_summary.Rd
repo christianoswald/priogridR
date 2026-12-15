@@ -34,7 +34,7 @@ pg_buffer_summary(
 
 \item{na_rm}{Should missing values be omitted?}
 
-\item{name}{Name of the new summary column.}
+\item{name}{Name of the new summary column. Must not already exist.}
 
 \item{config}{A PRIO-GRID configuration object.}
 }

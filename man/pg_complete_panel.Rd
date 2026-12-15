@@ -27,7 +27,7 @@ default.}
 \item{times}{Optional time values to include. Observed non-missing values
 are used by default.}
 
-\item{fill}{Optional named list of values used for newly created rows.}
+\item{fill}{Optional named list of type-compatible scalar values used for newly created rows.}
 
 \item{config}{A PRIO-GRID configuration object.}
 }

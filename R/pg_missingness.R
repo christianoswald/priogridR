@@ -1,7 +1,8 @@
 #' Summarize observed missing values
 #'
 #' Missingness is calculated only among rows present in `x`; structurally
-#' absent cell-periods are handled by [pg_coverage()].
+#' absent cell-periods are handled by [pg_coverage()]. Missing grouping keys
+#' are retained as groups. Grouping names cannot collide with summary columns.
 #'
 #' @param x A data frame or `pg_result` with a tabular component.
 #' @param variables Columns to summarize. By default, all non-key and
@@ -32,47 +33,39 @@ pg_missingness <- function(x, variables = NULL, id = "pgid", time = NULL,
     group <- group_columns
   } else group <- NULL
 
-  if (!nrow(data)) {
-    if (by == "variable") {
-      return(data.frame(
-        variable = variables, n_observed = 0L, n_missing = 0L,
-        n_non_missing = 0L, missing_share = NA_real_,
-        stringsAsFactors = FALSE
-      ))
-    }
-    out <- data[0, group, drop = FALSE]
-    out$variable <- character()
-    out$n_observed <- integer(); out$n_missing <- integer()
-    out$n_non_missing <- integer(); out$missing_share <- numeric()
-    return(out)
+  reserved <- c("variable", "n_observed", "n_missing", "n_non_missing", "missing_share")
+  collisions <- intersect(group, reserved)
+  if (length(collisions)) {
+    stop("Grouping columns conflict with summary names: ",
+         paste(collisions, collapse = ", "), ". Rename them first.", call. = FALSE)
   }
 
-  long <- do.call(rbind, lapply(variables, function(variable) {
-    result <- data[group]
-    result$variable <- variable
-    result$.missing <- is.na(data[[variable]])
+  if (!length(group)) {
+    groups <- list(seq_len(nrow(data)))
+    representatives <- data.frame(variable = NA_character_, stringsAsFactors = FALSE)
+  } else {
+    # Encode each column independently; NA has its own code, and
+    # separator characters in labels cannot collide with encoded keys.
+    codes <- lapply(data[group], function(z) match(z, unique(z)))
+    key <- do.call(paste, c(unname(codes), list(sep = ":", recycle0 = TRUE)))
+    first <- !duplicated(key)
+    representatives <- data[first, group, drop = FALSE]
+    groups <- split(seq_len(nrow(data)), factor(key, levels = key[first]))
+  }
+
+  out <- do.call(rbind, lapply(variables, function(variable) {
+    missing <- is.na(data[[variable]])
+    result <- representatives
+    result$variable <- rep(variable, length(groups))
+    result$n_observed <- lengths(groups, use.names = FALSE)
+    result$n_missing <- vapply(groups, function(i) sum(missing[i]), numeric(1),
+                                USE.NAMES = FALSE)
     result
   }))
-  rownames(long) <- NULL
-  keys <- c(group, if (by == "variable" || !length(group)) "variable" else "variable")
-  if (!nrow(long)) {
-    out <- unique(long[keys])
-    out$n_observed <- integer(nrow(out)); out$n_missing <- integer(nrow(out))
-  } else {
-    split_key <- do.call(interaction, c(long[keys], list(drop = TRUE, lex.order = TRUE)))
-    parts <- split(seq_len(nrow(long)), split_key)
-    out <- do.call(rbind, lapply(parts, function(i) {
-      row <- long[i[[1L]], keys, drop = FALSE]
-      row$n_observed <- length(i)
-      row$n_missing <- sum(long$.missing[i])
-      row
-    }))
-  }
-  if (!nrow(out) && by == "variable") {
-    out <- data.frame(variable = variables, n_observed = 0L, n_missing = 0L)
-  }
   out$n_non_missing <- out$n_observed - out$n_missing
-  out$missing_share <- ifelse(out$n_observed == 0L, NA_real_, out$n_missing / out$n_observed)
+  out$missing_share <- rep(NA_real_, nrow(out))
+  observed <- out$n_observed > 0L
+  out$missing_share[observed] <- out$n_missing[observed] / out$n_observed[observed]
   rownames(out) <- NULL
   out
 }

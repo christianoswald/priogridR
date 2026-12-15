@@ -14,7 +14,7 @@
 #' @param wrap_longitude Should default neighborhoods wrap across the
 #'   antimeridian?
 #' @param na_rm Should missing and unavailable neighbor values be omitted?
-#' @param name Name of the new spatial-lag column.
+#' @param name Name of the new spatial-lag column. Must not already exist.
 #' @param config A PRIO-GRID configuration object.
 #' @return `data` with the spatial-lag column appended.
 #' @examples
@@ -38,7 +38,7 @@ pg_spatial_lag <- function(
   if (!is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   validate_columns(data, c(pgid, value, time))
   validate_variable(value)
-  validate_variable(name)
+  validate_new_column(data, name)
   validate_flag(wrap_longitude, "wrap_longitude")
   validate_flag(na_rm, "na_rm")
   if (!is.numeric(data[[value]])) {

@@ -11,7 +11,7 @@
 #'   default.
 #' @param times Optional time values to include. Observed non-missing values
 #'   are used by default.
-#' @param fill Optional named list of values used for newly created rows.
+#' @param fill Optional named list of type-compatible scalar values used for newly created rows.
 #' @param config A PRIO-GRID configuration object.
 #' @return A data frame containing a complete grid or grid-time panel.
 #' @examples
@@ -93,7 +93,7 @@ pg_complete_panel <- function(
   order_name <- unique_helper_name(data, ".pg_order")
   present_name <- unique_helper_name(data, ".pg_present")
   skeleton[[order_name]] <- seq_len(nrow(skeleton))
-  data[[present_name]] <- TRUE
+  data[[present_name]] <- rep(TRUE, nrow(data))
   output <- merge(skeleton, data, by = keys, all.x = TRUE, sort = FALSE)
   output <- output[order(output[[order_name]]), , drop = FALSE]
   introduced <- is.na(output[[present_name]])
@@ -108,6 +108,7 @@ pg_complete_panel <- function(
       if (length(value) != 1L) {
         stop("Each `fill` value must have length one.", call. = FALSE)
       }
+      value <- pg_panel_fill_value(value, output[[column]], column)
       output[[column]][introduced] <- value
     }
   }
@@ -115,4 +116,28 @@ pg_complete_panel <- function(
   output[[present_name]] <- NULL
   rownames(output) <- NULL
   output
+}
+
+pg_panel_fill_value <- function(value, target, column) {
+  fail <- function() stop("Incompatible `fill` value for column `", column, "`.",
+                          call. = FALSE)
+  if (identical(value, NA) && is.atomic(target) && is.null(dim(target))) {
+    return(target[NA_integer_])
+  }
+  if (is.factor(target)) {
+    if (!is.factor(value) && !is.character(value)) fail()
+    label <- as.character(value)
+    if (!is.na(label) && !label %in% levels(target)) fail()
+    return(factor(label, levels = levels(target), ordered = is.ordered(target)))
+  }
+  if (is.null(attributes(value)) && is.null(attributes(target))) {
+    if (typeof(target) == "double" && is.integer(value)) return(as.double(value))
+    if (is.integer(target) && typeof(value) == "double" &&
+        is.finite(value) && abs(value) <= .Machine$integer.max &&
+        value == trunc(value)) return(as.integer(value))
+  }
+  if (!is.atomic(value) || !is.atomic(target) || !is.null(dim(target)) ||
+      !identical(typeof(value), typeof(target)) ||
+      !identical(attributes(unname(value)), attributes(unname(target)))) fail()
+  value
 }

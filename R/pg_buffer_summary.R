@@ -12,7 +12,7 @@
 #' @param time Optional character vector naming temporal grouping columns.
 #' @param include_self Should the focal cell be included in its own buffer?
 #' @param na_rm Should missing values be omitted?
-#' @param name Name of the new summary column.
+#' @param name Name of the new summary column. Must not already exist.
 #' @param config A PRIO-GRID configuration object.
 #' @return `data` with the buffer-summary column appended.
 #' @examples
@@ -37,7 +37,7 @@ pg_buffer_summary <- function(
   if (!is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   validate_columns(data, c(pgid, value, time))
   validate_variable(value)
-  validate_variable(name)
+  validate_new_column(data, name)
   validate_positive_number(radius, "radius", allow_zero = TRUE)
   validate_flag(include_self, "include_self")
   validate_flag(na_rm, "na_rm")

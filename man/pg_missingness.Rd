@@ -33,7 +33,8 @@ columns.
 }
 \description{
 Missingness is calculated only among rows present in \code{x}; structurally
-absent cell-periods are handled by \code{\link[=pg_coverage]{pg_coverage()}}.
+absent cell-periods are handled by \code{\link[=pg_coverage]{pg_coverage()}}. Missing grouping keys
+are retained as groups. Grouping names cannot collide with summary columns.
 }
 \examples{
 x <- data.frame(pgid = 1:3, value = c(1, NA, 3))

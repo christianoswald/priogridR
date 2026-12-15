@@ -12,6 +12,19 @@ pg_reconcile_common_variable <- function(x, y, column, conflict) {
   } else if (is.factor(left) || is.factor(right)) {
     stop("Incompatible factor classes for `", column, "`.", call. = FALSE)
   }
+  if (is.null(attributes(left)) && is.null(attributes(right)) &&
+      typeof(left) %in% c("logical", "integer", "double") &&
+      typeof(right) %in% c("logical", "integer", "double")) {
+    types <- c("logical", "integer", "double")
+    common <- types[max(match(c(typeof(left), typeof(right)), types))]
+    storage.mode(left) <- common
+    storage.mode(right) <- common
+  } else if (!is.atomic(left) || !is.atomic(right) ||
+             !is.null(dim(left)) || !is.null(dim(right)) ||
+             !identical(typeof(left), typeof(right)) ||
+             !identical(attributes(unname(left)), attributes(unname(right)))) {
+    stop("Incompatible types or attributes for `", column, "`.", call. = FALSE)
+  }
   both <- !is.na(left) & !is.na(right)
   equal <- if (is.numeric(left) && is.numeric(right)) isTRUE(all.equal(left[both], right[both])) else identical(left[both], right[both])
   if (any(both) && !equal && conflict == "error") {
@@ -29,7 +42,10 @@ pg_reconcile_common_variable <- function(x, y, column, conflict) {
 #' Bind compatible PRIO-GRID datasets
 #'
 #' Combines datasets by rows or variables after conservative grid, key, and
-#' temporal compatibility checks.
+#' temporal compatibility checks. For shared variables, variable-wise binding
+#' widens unclassed logical, integer, and double vectors to a common type.
+#' Unordered factor levels are combined; other incompatible types or
+#' attributes are rejected even when keys do not overlap.
 #'
 #' @param ... Two or more data frames or `pg_result` objects.
 #' @param along Bind rows or variables.

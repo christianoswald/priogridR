@@ -32,7 +32,10 @@ A data frame with combination metadata attached.
 }
 \description{
 Combines datasets by rows or variables after conservative grid, key, and
-temporal compatibility checks.
+temporal compatibility checks. For shared variables, variable-wise binding
+widens unclassed logical, integer, and double vectors to a common type.
+Unordered factor levels are combined; other incompatible types or
+attributes are rejected even when keys do not overlap.
 }
 \examples{
 config <- priogrid::pg_config(nrow = 2, ncol = 3, verbose = FALSE)

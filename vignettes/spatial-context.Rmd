@@ -178,7 +178,19 @@ stopifnot(isTRUE(all.equal(complete_lag, 5)))
 local_values$events[2] <- NA
 c(complete = complete_lag, strict = lag_at_focal(local_values),
   omit = lag_at_focal(local_values, na_rm = TRUE))
+
+observed_weights <- focal_weights[
+  focal_weights$neighbor_pgid %in% local_values$pgid[!is.na(local_values$events)], ]
+observed_weights$weight <- observed_weights$weight / sum(observed_weights$weight)
+renormalized <- pg_spatial_lag(
+  local_values, "events", weights = observed_weights, config = config
+)$events_spatial_lag[1]
+stopifnot(isTRUE(all.equal(renormalized, 6)))
+renormalized
 ```
+
+The result of 4.5 retains the original weight scale; 6 is the mean among
+observed neighbors. Choose the estimand before dropping missing neighbors.
 
 ## Distances and nearest cells
 
