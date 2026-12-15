@@ -57,7 +57,7 @@ pg_buffer_summary(
 
 - name:
 
-  Name of the new summary column.
+  Name of the new summary column. Must not already exist.
 
 - config:
 

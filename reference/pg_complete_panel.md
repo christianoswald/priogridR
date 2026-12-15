@@ -43,7 +43,8 @@ pg_complete_panel(
 
 - fill:
 
-  Optional named list of values used for newly created rows.
+  Optional named list of type-compatible scalar values used for newly
+  created rows.
 
 - config:
 

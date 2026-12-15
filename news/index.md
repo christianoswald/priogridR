@@ -1,5 +1,17 @@
 # Changelog
 
+## priogridR 0.9.4
+
+- Retain missing grouping keys in missingness summaries and reject
+  collisions with summary column names.
+- Reconcile shared column types before filling during variable-wise
+  binding.
+- Complete typed empty panels and validate fills without changing column
+  types.
+- Reject output column collisions in spatial lags and buffer summaries.
+- Expand the reproducible workflows, grid foundations, and spatial
+  vignettes.
+
 ## priogridR 0.9.3
 
 - Preserve unordered factor labels when binding and reject incompatible

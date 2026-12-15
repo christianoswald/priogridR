@@ -137,6 +137,31 @@ stopifnot(nrow(panel) == length(cells) * 2L,
           sum(is.na(panel$events)) == 1L)
 ```
 
+Omitting `times` uses only the observed periods; it does not infer a
+complete calendar. An empty table therefore needs an explicit period
+reference. Keep its column types when creating the panel.
+
+``` r
+
+empty <- observations[FALSE, ]
+unknown <- pg_complete_panel(empty, time = "year", cells = cells,
+                             times = 2020:2021, config = config)
+monitored <- pg_complete_panel(empty, time = "year", cells = cells,
+                               times = 2020:2021, fill = list(events = 0L),
+                               config = config)
+head(data.frame(unknown = unknown$events, monitored = monitored$events))
+#>   unknown monitored
+#> 1      NA         0
+#> 2      NA         0
+#> 3      NA         0
+#> 4      NA         0
+#> 5      NA         0
+#> 6      NA         0
+```
+
+Use the zero-filled version only if monitoring coverage is known and the
+absence of records genuinely means no events.
+
 ## Join variables safely
 
 The default relationship is many-to-one: the right-hand table must

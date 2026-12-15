@@ -59,7 +59,7 @@ pg_spatial_lag(
 
 - name:
 
-  Name of the new spatial-lag column.
+  Name of the new spatial-lag column. Must not already exist.
 
 - config:
 

@@ -3,6 +3,8 @@
 Missingness is calculated only among rows present in `x`; structurally
 absent cell-periods are handled by
 [`pg_coverage()`](https://christianoswald.github.io/priogridR/reference/pg_coverage.md).
+Missing grouping keys are retained as groups. Grouping names cannot
+collide with summary columns.
 
 ## Usage
 

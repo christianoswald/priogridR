@@ -148,6 +148,33 @@ Row-wise binding is also supported. Duplicate keys and conflicting
 values fail by default; `conflict = "first"` or `"last"` must be
 requested explicitly.
 
+For a partially overlapping pair, an integer reading can safely widen to
+double. An unknown source label remains a separate group in the audit.
+
+``` r
+
+left <- data.frame(pgid = 1:2, reading = c(2L, NA_integer_),
+                   source = c("survey", NA_character_))
+right <- data.frame(pgid = 2:3, reading = c(NA_real_, 3.5))
+partial <- pg_bind(left, right, along = "variables", config = config)
+partial
+#>   pgid source reading
+#> 1    1 survey     2.0
+#> 2    2   <NA>      NA
+#> 3    3   <NA>     3.5
+typeof(partial$reading)
+#> [1] "double"
+grouped <- pg_missingness(partial, "reading", group_columns = "source",
+                          by = "group")
+overall <- pg_missingness(partial, "reading")
+grouped
+#>   source variable n_observed n_missing n_non_missing missing_share
+#> 1 survey  reading          1         0             1           0.0
+#> 2   <NA>  reading          2         1             1           0.5
+stopifnot(sum(grouped$n_observed) == overall$n_observed,
+          sum(grouped$n_missing) == overall$n_missing)
+```
+
 ## Compare versions
 
 [`pg_compare()`](https://christianoswald.github.io/priogridR/reference/pg_compare.md)

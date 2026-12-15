@@ -1,7 +1,10 @@
 # Bind compatible PRIO-GRID datasets
 
 Combines datasets by rows or variables after conservative grid, key, and
-temporal compatibility checks.
+temporal compatibility checks. For shared variables, variable-wise
+binding widens unclassed logical, integer, and double vectors to a
+common type. Unordered factor levels are combined; other incompatible
+types or attributes are rejected even when keys do not overlap.
 
 ## Usage
 

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible PRIO-GRID workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.3/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/reproducible-workflows.Rmd" class="external-link"><code>vignettes/reproducible-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-workflows.Rmd</code></div>
     </div>
 
@@ -202,6 +202,30 @@ the grid.</p>
 <p>Row-wise binding is also supported. Duplicate keys and conflicting
 values fail by default; <code>conflict = "first"</code> or
 <code>"last"</code> must be requested explicitly.</p>
+<p>For a partially overlapping pair, an integer reading can safely widen
+to double. An unknown source label remains a separate group in the
+audit.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">left</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>pgid <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, reading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2L</span>, <span class="cn">NA_integer_</span><span class="op">)</span>,</span>
+<span>                   source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"survey"</span>, <span class="cn">NA_character_</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">right</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>pgid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, reading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA_real_</span>, <span class="fl">3.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_bind.html">pg_bind</a></span><span class="op">(</span><span class="va">left</span>, <span class="va">right</span>, along <span class="op">=</span> <span class="st">"variables"</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">partial</span></span>
+<span><span class="co">#&gt;   pgid source reading</span></span>
+<span><span class="co">#&gt; 1    1 survey     2.0</span></span>
+<span><span class="co">#&gt; 2    2   &lt;NA&gt;      NA</span></span>
+<span><span class="co">#&gt; 3    3   &lt;NA&gt;     3.5</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/typeof.html" class="external-link">typeof</a></span><span class="op">(</span><span class="va">partial</span><span class="op">$</span><span class="va">reading</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "double"</span></span>
+<span><span class="va">grouped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_missingness.html">pg_missingness</a></span><span class="op">(</span><span class="va">partial</span>, <span class="st">"reading"</span>, group_columns <span class="op">=</span> <span class="st">"source"</span>,</span>
+<span>                          by <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span>
+<span><span class="va">overall</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_missingness.html">pg_missingness</a></span><span class="op">(</span><span class="va">partial</span>, <span class="st">"reading"</span><span class="op">)</span></span>
+<span><span class="va">grouped</span></span>
+<span><span class="co">#&gt;   source variable n_observed n_missing n_non_missing missing_share</span></span>
+<span><span class="co">#&gt; 1 survey  reading          1         0             1           0.0</span></span>
+<span><span class="co">#&gt; 2   &lt;NA&gt;  reading          2         1             1           0.5</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">grouped</span><span class="op">$</span><span class="va">n_observed</span><span class="op">)</span> <span class="op">==</span> <span class="va">overall</span><span class="op">$</span><span class="va">n_observed</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">grouped</span><span class="op">$</span><span class="va">n_missing</span><span class="op">)</span> <span class="op">==</span> <span class="va">overall</span><span class="op">$</span><span class="va">n_missing</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="compare-versions">Compare versions<a class="anchor" aria-label="anchor" href="#compare-versions"></a>
@@ -209,7 +233,7 @@ values fail by default; <code>conflict = "first"</code> or
 <p><code><a href="../reference/pg_compare.html">pg_compare()</a></code> distinguishes keys found in only one
 dataset, paired missing values, one-sided missing values, and unequal
 observed values.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="va">climate</span></span>
 <span><span class="va">revised</span><span class="op">$</span><span class="va">temperature</span><span class="op">[</span><span class="va">revised</span><span class="op">$</span><span class="va">pgid</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">revised</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2021</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">22.25</span></span>
 <span></span>
@@ -237,7 +261,7 @@ observed values.</p>
 </h2>
 <p>The checked result remains an ordinary data frame and can be passed
 directly to temporal, spatial, plotting, and output functions.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">analysis_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_temporal_lag.html">pg_temporal_lag</a></span><span class="op">(</span></span>
 <span>  <span class="va">analysis_data</span>,</span>
 <span>  value <span class="op">=</span> <span class="st">"temperature"</span>,</span>
