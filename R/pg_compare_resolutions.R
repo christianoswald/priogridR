@@ -54,6 +54,16 @@ pg_compare_resolutions <- function(
          call. = FALSE)
   }
   detail <- match.arg(detail)
+  merge_names <- c(by, paste0(values, suffix[1L]), paste0(values, suffix[2L]))
+  output_names <- if (detail == "cells") {
+    c(merge_names, paste0(values, "_difference"),
+      paste0(values, "_absolute_difference"), paste0(values, "_relative_difference"))
+  } else merge_names
+  collisions <- unique(output_names[duplicated(output_names)])
+  if (length(collisions)) {
+    stop("Output column names collide: ", paste(collisions, collapse = ", "),
+         ".", call. = FALSE)
+  }
   merged <- merge(
     reference[c(by, values)], candidate[c(by, values)],
     by = by, all = TRUE, sort = FALSE, suffixes = suffix

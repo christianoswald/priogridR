@@ -104,6 +104,27 @@ pg_write_result(event_result, raster_file, overwrite = TRUE)
 file.exists(raster_file)
 ```
 
+The writer exports one component, not the full result object. If a
+collaborator needs to reopen the table and reconstruct its grid, save the
+metadata and grid configuration separately. This example uses RDS for a
+round trip within R.
+
+```{r round-trip}
+table_file <- file.path(paths$temporary, "event-counts.rds")
+metadata_file <- file.path(paths$temporary, "event-counts-metadata.rds")
+pg_write_result(event_result, table_file, overwrite = TRUE)
+provenance <- list(metadata = pg_metadata(event_result), config = config)
+saveRDS(provenance, metadata_file)
+
+restored_data <- readRDS(table_file)
+restored_provenance <- readRDS(metadata_file)
+stopifnot(identical(as.data.frame(restored_data), event_data))
+stopifnot(identical(restored_provenance$metadata, provenance$metadata))
+```
+
+When using real inputs, record the source and version with the output as
+well; the result metadata does not substitute for that record.
+
 ## Plot grid data
 
 For a single map, use `pg_plot(event_data, "event_count", config = config)`.

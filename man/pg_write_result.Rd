@@ -20,6 +20,11 @@ pg_write_result(x, filename, overwrite = FALSE)
 \description{
 Write a PRIO-GRID conversion result
 }
+\details{
+For a \code{pg_result}, only the component selected by the filename
+extension is written. Result metadata are not included; use
+\code{\link[=pg_metadata]{pg_metadata()}} to retrieve them for separate storage.
+}
 \examples{
 output <- tempfile(fileext = ".csv")
 pg_write_result(data.frame(pgid = 1:3, value = c(2, 4, 1)), output)

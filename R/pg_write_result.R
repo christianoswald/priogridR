@@ -31,6 +31,9 @@ write_pg_raster <- function(x, filename, overwrite = FALSE) {
 #'   `.parquet`, `.tif`, `.tiff`, and `.vrt`.
 #' @param overwrite Replace an existing file?
 #' @return `filename`, invisibly.
+#' @details For a `pg_result`, only the component selected by the filename
+#'   extension is written. Result metadata are not included; use
+#'   [pg_metadata()] to retrieve them for separate storage.
 #' @examples
 #' output <- tempfile(fileext = ".csv")
 #' pg_write_result(data.frame(pgid = 1:3, value = c(2, 4, 1)), output)

@@ -1,3 +1,11 @@
+# priogridR 0.9.5
+
+* Reject malformed allocation weights on matched crosswalk rows and prevent
+  coverage and comparison diagnostics from overwriting output columns.
+* Reject infinite weights in grouped means.
+* Add regression tests and clarify partial allocation, zero-base comparisons,
+  and metadata-preserving export in the vignettes.
+
 # priogridR 0.9.4
 
 * Retain missing grouping keys in missingness summaries and reject collisions

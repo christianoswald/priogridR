@@ -182,12 +182,22 @@ allocation weight backed by non-missing values.
 
 ```{r missing-allocation}
 partial_data <- grid_data
-partial_data$population[2] <- NA
-pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
-               "extensive")
-pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
-               "extensive", na_rm = TRUE)
+partial_data$population[2] <- NA_real_
+strict <- pg_area_weight(partial_data, study_crosswalk, "population",
+                         "region_id", "extensive")
+available <- pg_area_weight(partial_data, study_crosswalk, "population",
+                            "region_id", "extensive", na_rm = TRUE)
+data.frame(
+  policy = c("Require complete support", "Report observed subtotal"),
+  population = c(strict$population, available$population),
+  coverage = c(strict$population_coverage, available$population_coverage)
+)
 ```
+
+Use the strict estimate when you need a full total. Use the subtotal only
+when you can report its coverage alongside it. The unallocated amount in
+the preceding example can be computed because all source totals are known;
+missing measurements do not count as zero.
 
 ## Aggregate to countries
 
@@ -280,3 +290,12 @@ The summary reports matching coverage, mean difference, mean absolute
 difference, root mean squared error, and correlation. These diagnostics do not
 decide which spatial representation is substantively preferable; they expose
 the consequences of that choice.
+
+When the reference is zero, a difference in the original units is still
+meaningful, but a relative difference is undefined and reported as `NA`.
+
+```{r zero-reference}
+baseline <- data.frame(pgid = 1L, value = 0)
+alternative <- transform(baseline, value = 2)
+pg_compare_resolutions(baseline, alternative, values = "value", detail = "cells")
+```

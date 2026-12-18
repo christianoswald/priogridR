@@ -59,6 +59,15 @@ pg_area_weight <- function(
   types <- validate_variable_types(values, variable_type)
   validate_flag(na_rm, "na_rm")
   keys <- c(pgid, time, groups)
+  output_names <- c(target_id, time, groups, values, paste0(values, "_coverage"))
+  collisions <- unique(output_names[duplicated(output_names)])
+  if (length(collisions)) {
+    stop("Output column names collide: ", paste(collisions, collapse = ", "),
+         ".", call. = FALSE)
+  }
+  if (length(intersect(keys, values))) {
+    stop("`values` cannot include source key columns.", call. = FALSE)
+  }
   if (anyDuplicated(keys)) {
     stop("`pgid`, `time`, and `group` must identify distinct columns.",
          call. = FALSE)
@@ -74,10 +83,26 @@ pg_area_weight <- function(
   } else {
     "overlap_area_km2"
   }
-  usable <- !is.na(crosswalk[[target_id]]) &
-    is.finite(crosswalk$cell_fraction) & crosswalk$cell_fraction >= 0 &
-    is.finite(crosswalk[[area_column]]) & crosswalk[[area_column]] >= 0
-  crosswalk <- crosswalk[usable, , drop = FALSE]
+  weight_columns <- c("cell_fraction", area_column)
+  panel_keys <- c(time, groups)
+  if (length(intersect(c(pgid, panel_keys, values), weight_columns)) ||
+      target_id %in% c("pgid", weight_columns) || "pgid" %in% panel_keys) {
+    stop("Source or target column names collide with crosswalk columns.",
+         call. = FALSE)
+  }
+  matched <- !is.na(crosswalk[[target_id]])
+  if (any(!vapply(crosswalk[weight_columns], is.numeric, logical(1)))) {
+    stop("Crosswalk weight columns must be numeric.", call. = FALSE)
+  }
+  bad_weights <- !is.finite(crosswalk$cell_fraction) | crosswalk$cell_fraction < 0 |
+    !is.finite(crosswalk[[area_column]]) | crosswalk[[area_column]] < 0
+  bad_rows <- which(matched & (bad_weights | is.na(crosswalk$pgid)))
+  if (length(bad_rows)) {
+    stop("Invalid crosswalk weights or source IDs on matched rows: ",
+         paste(utils::head(bad_rows, 10L), collapse = ", "),
+         if (length(bad_rows) > 10L) ", ..." else "", ".", call. = FALSE)
+  }
+  crosswalk <- crosswalk[matched, c("pgid", target_id, weight_columns), drop = FALSE]
   if (!nrow(crosswalk)) {
     stop("`crosswalk` contains no usable target assignments.", call. = FALSE)
   }
@@ -89,7 +114,6 @@ pg_area_weight <- function(
     stop("`crosswalk` would allocate more than one complete cell total.",
          call. = FALSE)
   }
-  panel_keys <- c(time, groups)
   if (length(panel_keys)) {
     panels <- unique(data[panel_keys])
     expanded <- merge(crosswalk, panels, by = NULL, sort = FALSE)

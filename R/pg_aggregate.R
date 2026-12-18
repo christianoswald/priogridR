@@ -57,8 +57,9 @@ pg_aggregate <- function(
     if (fun != "mean") {
       stop("`weights` may only be used with `fun = \"mean\"`.", call. = FALSE)
     }
-    if (!is.numeric(data[[weights]]) || any(data[[weights]] < 0, na.rm = TRUE)) {
-      stop("`weights` must identify a non-negative numeric column.",
+    w <- data[[weights]]
+    if (!is.numeric(w) || any(is.infinite(w) | w < 0, na.rm = TRUE)) {
+      stop("`weights` must identify a numeric column with finite, non-negative weights where present.",
            call. = FALSE)
     }
   }
