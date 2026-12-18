@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Results, output, and visualization</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.4/vignettes/results-output-visualization.Rmd" class="external-link"><code>vignettes/results-output-visualization.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/results-output-visualization.Rmd" class="external-link"><code>vignettes/results-output-visualization.Rmd</code></a></small>
       <div class="d-none name"><code>results-output-visualization.Rmd</code></div>
     </div>
 
@@ -92,16 +92,16 @@ temporary data paths without changing the working directory.</p>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_paths.html">pg_paths</a></span><span class="op">(</span><span class="va">project_root</span>, create <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">paths</span></span>
 <span><span class="co">#&gt; $root</span></span>
-<span><span class="co">#&gt; [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $raw</span></span>
-<span><span class="co">#&gt; [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/raw"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/raw"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $processed</span></span>
-<span><span class="co">#&gt; [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/processed"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/processed"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $temporary</span></span>
-<span><span class="co">#&gt; [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/temp"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/temp"</span></span></code></pre></div>
 <p>The returned list can be passed directly to <code><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path()</a></code>
 when creating input or output filenames.</p>
 </div>
@@ -192,6 +192,23 @@ before requesting raster output.</p>
 <span><span class="fu"><a href="../reference/pg_write_result.html">pg_write_result</a></span><span class="op">(</span><span class="va">event_result</span>, <span class="va">raster_file</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">raster_file</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The writer exports one component, not the full result object. If a
+collaborator needs to reopen the table and reconstruct its grid, save
+the metadata and grid configuration separately. This example uses RDS
+for a round trip within R.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">table_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">temporary</span>, <span class="st">"event-counts.rds"</span><span class="op">)</span></span>
+<span><span class="va">metadata_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">temporary</span>, <span class="st">"event-counts-metadata.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pg_write_result.html">pg_write_result</a></span><span class="op">(</span><span class="va">event_result</span>, <span class="va">table_file</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>metadata <span class="op">=</span> <span class="fu"><a href="../reference/pg_metadata.html">pg_metadata</a></span><span class="op">(</span><span class="va">event_result</span><span class="op">)</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">provenance</span>, <span class="va">metadata_file</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">restored_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">table_file</span><span class="op">)</span></span>
+<span><span class="va">restored_provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">metadata_file</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">restored_data</span><span class="op">)</span>, <span class="va">event_data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">restored_provenance</span><span class="op">$</span><span class="va">metadata</span>, <span class="va">provenance</span><span class="op">$</span><span class="va">metadata</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>When using real inputs, record the source and version with the output
+as well; the result metadata does not substitute for that record.</p>
 </div>
 <div class="section level2">
 <h2 id="plot-grid-data">Plot grid data<a class="anchor" aria-label="anchor" href="#plot-grid-data"></a>
@@ -200,7 +217,7 @@ before requesting raster output.</p>
 <code>pg_plot(event_data, "event_count", config = config)</code>. To
 compare two coverage assumptions, use the same cell geometries and one
 shared fill scale:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">covered</span> <span class="op">&lt;-</span> <span class="va">event_data</span></span>
 <span><span class="va">unknown</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_from_points.html">pg_from_points</a></span><span class="op">(</span></span>
 <span>  <span class="va">events</span>, <span class="st">"event_count"</span>, longitude <span class="op">=</span> <span class="st">"longitude"</span>, latitude <span class="op">=</span> <span class="st">"latitude"</span>,</span>
@@ -226,7 +243,7 @@ shared fill scale:</p>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>na.value <span class="op">=</span> <span class="st">"grey90"</span><span class="op">)</span></span></code></pre></div>
 <p>Add layers or replace theme components as with any other ggplot.
 <code><a href="../reference/pg_theme.html">pg_theme()</a></code> can also be used independently.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">map</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    title <span class="op">=</span> <span class="st">"Synthetic event counts by grid cell"</span>,</span>

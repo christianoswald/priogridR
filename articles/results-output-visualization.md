@@ -21,16 +21,16 @@ project_root <- tempfile("priogridR-vignette-")
 paths <- pg_paths(project_root, create = TRUE)
 paths
 #> $root
-#> [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c"
+#> [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857"
 #> 
 #> $raw
-#> [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/raw"
+#> [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/processed"
+#> [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/Rtmp6DgmcJ/priogridR-vignette-3cad10128c6c/data/temp"
+#> [1] "/tmp/RtmpozAzTc/priogridR-vignette-39ed4f8db857/data/temp"
 ```
 
 The returned list can be passed directly to
@@ -137,6 +137,28 @@ pg_write_result(event_result, raster_file, overwrite = TRUE)
 file.exists(raster_file)
 #> [1] TRUE
 ```
+
+The writer exports one component, not the full result object. If a
+collaborator needs to reopen the table and reconstruct its grid, save
+the metadata and grid configuration separately. This example uses RDS
+for a round trip within R.
+
+``` r
+
+table_file <- file.path(paths$temporary, "event-counts.rds")
+metadata_file <- file.path(paths$temporary, "event-counts-metadata.rds")
+pg_write_result(event_result, table_file, overwrite = TRUE)
+provenance <- list(metadata = pg_metadata(event_result), config = config)
+saveRDS(provenance, metadata_file)
+
+restored_data <- readRDS(table_file)
+restored_provenance <- readRDS(metadata_file)
+stopifnot(identical(as.data.frame(restored_data), event_data))
+stopifnot(identical(restored_provenance$metadata, provenance$metadata))
+```
+
+When using real inputs, record the source and version with the output as
+well; the result metadata does not substitute for that record.
 
 ## Plot grid data
 

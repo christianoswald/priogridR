@@ -27,6 +27,13 @@ pg_write_result(x, filename, overwrite = FALSE)
 
 `filename`, invisibly.
 
+## Details
+
+For a `pg_result`, only the component selected by the filename extension
+is written. Result metadata are not included; use
+[`pg_metadata()`](https://christianoswald.github.io/priogridR/reference/pg_metadata.md)
+to retrieve them for separate storage.
+
 ## Examples
 
 ``` r

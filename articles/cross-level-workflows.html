@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Aggregation and cross-level workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.4/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>cross-level-workflows.Rmd</code></div>
     </div>
 
@@ -262,15 +262,23 @@ estimate with the subtotal that uses only available values. Both report
 the share of allocation weight backed by non-missing values.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">partial_data</span> <span class="op">&lt;-</span> <span class="va">grid_data</span></span>
-<span><span class="va">partial_data</span><span class="op">$</span><span class="va">population</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>, <span class="st">"region_id"</span>,</span>
-<span>               <span class="st">"extensive"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   region_id population population_coverage</span></span>
-<span><span class="co">#&gt; 1         a         NA           0.6250721</span></span>
-<span><span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>, <span class="st">"region_id"</span>,</span>
-<span>               <span class="st">"extensive"</span>, na_rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   region_id population population_coverage</span></span>
-<span><span class="co">#&gt; 1         a        100           0.6250721</span></span></code></pre></div>
+<span><span class="va">partial_data</span><span class="op">$</span><span class="va">population</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_real_</span></span>
+<span><span class="va">strict</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>,</span>
+<span>                         <span class="st">"region_id"</span>, <span class="st">"extensive"</span><span class="op">)</span></span>
+<span><span class="va">available</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_area_weight.html">pg_area_weight</a></span><span class="op">(</span><span class="va">partial_data</span>, <span class="va">study_crosswalk</span>, <span class="st">"population"</span>,</span>
+<span>                            <span class="st">"region_id"</span>, <span class="st">"extensive"</span>, na_rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  policy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Require complete support"</span>, <span class="st">"Report observed subtotal"</span><span class="op">)</span>,</span>
+<span>  population <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">strict</span><span class="op">$</span><span class="va">population</span>, <span class="va">available</span><span class="op">$</span><span class="va">population</span><span class="op">)</span>,</span>
+<span>  coverage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">strict</span><span class="op">$</span><span class="va">population_coverage</span>, <span class="va">available</span><span class="op">$</span><span class="va">population_coverage</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;                     policy population  coverage</span></span>
+<span><span class="co">#&gt; 1 Require complete support         NA 0.6250721</span></span>
+<span><span class="co">#&gt; 2 Report observed subtotal        100 0.6250721</span></span></code></pre></div>
+<p>Use the strict estimate when you need a full total. Use the subtotal
+only when you can report its coverage alongside it. The unallocated
+amount in the preceding example can be computed because all source
+totals are known; missing measurements do not count as zero.</p>
 </div>
 <div class="section level2">
 <h2 id="aggregate-to-countries">Aggregate to countries<a class="anchor" aria-label="anchor" href="#aggregate-to-countries"></a>
@@ -382,6 +390,17 @@ differences or compact diagnostics.</p>
 difference, root mean squared error, and correlation. These diagnostics
 do not decide which spatial representation is substantively preferable;
 they expose the consequences of that choice.</p>
+<p>When the reference is zero, a difference in the original units is
+still meaningful, but a relative difference is undefined and reported as
+<code>NA</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>pgid <span class="op">=</span> <span class="fl">1L</span>, value <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">alternative</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">baseline</span>, value <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pg_compare_resolutions.html">pg_compare_resolutions</a></span><span class="op">(</span><span class="va">baseline</span>, <span class="va">alternative</span>, values <span class="op">=</span> <span class="st">"value"</span>, detail <span class="op">=</span> <span class="st">"cells"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   pgid value_reference value_candidate value_difference</span></span>
+<span><span class="co">#&gt; 1    1               0               2                2</span></span>
+<span><span class="co">#&gt;   value_absolute_difference value_relative_difference</span></span>
+<span><span class="co">#&gt; 1                         2                        NA</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

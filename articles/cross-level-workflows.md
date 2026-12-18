@@ -205,16 +205,25 @@ the share of allocation weight backed by non-missing values.
 ``` r
 
 partial_data <- grid_data
-partial_data$population[2] <- NA
-pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
-               "extensive")
-#>   region_id population population_coverage
-#> 1         a         NA           0.6250721
-pg_area_weight(partial_data, study_crosswalk, "population", "region_id",
-               "extensive", na_rm = TRUE)
-#>   region_id population population_coverage
-#> 1         a        100           0.6250721
+partial_data$population[2] <- NA_real_
+strict <- pg_area_weight(partial_data, study_crosswalk, "population",
+                         "region_id", "extensive")
+available <- pg_area_weight(partial_data, study_crosswalk, "population",
+                            "region_id", "extensive", na_rm = TRUE)
+data.frame(
+  policy = c("Require complete support", "Report observed subtotal"),
+  population = c(strict$population, available$population),
+  coverage = c(strict$population_coverage, available$population_coverage)
+)
+#>                     policy population  coverage
+#> 1 Require complete support         NA 0.6250721
+#> 2 Report observed subtotal        100 0.6250721
 ```
+
+Use the strict estimate when you need a full total. Use the subtotal
+only when you can report its coverage alongside it. The unallocated
+amount in the preceding example can be computed because all source
+totals are known; missing measurements do not count as zero.
 
 ## Aggregate to countries
 
@@ -338,3 +347,17 @@ The summary reports matching coverage, mean difference, mean absolute
 difference, root mean squared error, and correlation. These diagnostics
 do not decide which spatial representation is substantively preferable;
 they expose the consequences of that choice.
+
+When the reference is zero, a difference in the original units is still
+meaningful, but a relative difference is undefined and reported as `NA`.
+
+``` r
+
+baseline <- data.frame(pgid = 1L, value = 0)
+alternative <- transform(baseline, value = 2)
+pg_compare_resolutions(baseline, alternative, values = "value", detail = "cells")
+#>   pgid value_reference value_candidate value_difference
+#> 1    1               0               2                2
+#>   value_absolute_difference value_relative_difference
+#> 1                         2                        NA
+```
