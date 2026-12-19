@@ -121,28 +121,16 @@ pg_area_weight <- function(
     expanded <- crosswalk
   }
   names(expanded)[names(expanded) == "pgid"] <- pgid
-  joined <- merge(
-    expanded,
-    data[c(keys, values)],
-    by = keys,
-    all.x = TRUE,
-    sort = FALSE
-  )
+  joint_keys <- Map(c, expanded[keys], data[keys])
+  source_key <- pg_group_key(joint_keys)
+  rows <- seq_len(nrow(expanded))
+  index <- match(source_key[rows], source_key[nrow(expanded) + seq_len(nrow(data))])
+  joined <- expanded
+  for (value in values) joined[[value]] <- data[[value]][index]
   output_keys <- c(target_id, panel_keys)
-  result <- unique(joined[output_keys])
-  result <- result[do.call(order, result[output_keys]), , drop = FALSE]
-  joined_groups <- cross_level_groups(joined, output_keys)
-  group_key <- do.call(
-    interaction,
-    c(joined[output_keys], list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
-  result_key <- do.call(
-    interaction,
-    c(result[output_keys], list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
-  group_labels <- vapply(
-    joined_groups, function(rows) as.character(group_key[rows[1L]]), ""
-  )
+  output_key <- pg_group_key(joined[output_keys])
+  result <- joined[!duplicated(output_key), output_keys, drop = FALSE]
+  joined_groups <- pg_split_key(output_key)
   for (value in values) {
     weight_column <- if (types[[value]] == "extensive") {
       "cell_fraction"
@@ -157,10 +145,10 @@ pg_area_weight <- function(
     })
     estimates <- vapply(summaries, `[[`, numeric(1), "value")
     coverage <- vapply(summaries, `[[`, numeric(1), "coverage")
-    position <- match(as.character(result_key), group_labels)
-    result[[value]] <- estimates[position]
-    result[[paste0(value, "_coverage")]] <- coverage[position]
+    result[[value]] <- estimates
+    result[[paste0(value, "_coverage")]] <- coverage
   }
+  result <- result[do.call(order, result[output_keys]), , drop = FALSE]
   rownames(result) <- NULL
   result
 }

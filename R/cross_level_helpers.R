@@ -110,15 +110,6 @@ summarise_weighted_value <- function(x, weights, type, na_rm) {
   c(value = value, coverage = coverage)
 }
 
-cross_level_groups <- function(data, columns) {
-  if (!length(columns)) return(list(seq_len(nrow(data))))
-  key <- do.call(
-    interaction,
-    c(data[columns], list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
-  unname(split(seq_len(nrow(data)), key, drop = TRUE))
-}
-
 safe_correlation <- function(x, y) {
   keep <- stats::complete.cases(x, y)
   if (sum(keep) < 2L || stats::sd(x[keep]) == 0 || stats::sd(y[keep]) == 0) {

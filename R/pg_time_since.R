@@ -8,7 +8,8 @@
 #' @param event Name of a logical or binary numeric event column.
 #' @param time Name of the temporal ordering column.
 #' @param pgid Name of the PRIO-GRID cell-ID column.
-#' @param units Measure elapsed time in `"periods"` or `"days"`.
+#' @param units Measure elapsed time in `"periods"` or `"days"`. For
+#'   POSIXt timestamps, a day is 24 hours, not a local calendar date change.
 #' @param group Optional additional grouping-column names.
 #' @param name Name of the appended elapsed-time column.
 #' @param config A PRIO-GRID configuration object.

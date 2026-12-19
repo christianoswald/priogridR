@@ -12,6 +12,7 @@
 #' @param suffix Two suffixes identifying reference and candidate values in
 #'   cell-level output.
 #' @return A data frame of summary metrics or aligned cell-level differences.
+#' @details Compared values may be missing, but must not be infinite.
 #' @examples
 #' reference <- data.frame(pgid = 1:3, value = c(1, 2, 3))
 #' candidate <- data.frame(pgid = 1:3, value = c(1, 2.5, 2.5))
@@ -39,6 +40,11 @@ pg_compare_resolutions <- function(
   if (any(!vapply(reference[values], is.numeric, logical(1))) ||
       any(!vapply(candidate[values], is.numeric, logical(1)))) {
     stop("Every compared value column must be numeric.", call. = FALSE)
+  }
+  if (any(vapply(reference[values], function(x) any(is.infinite(x)), logical(1))) ||
+      any(vapply(candidate[values], function(x) any(is.infinite(x)), logical(1)))) {
+    stop("Compared value columns must not contain infinite values.",
+         call. = FALSE)
   }
   if (any(!stats::complete.cases(reference[by])) ||
       any(!stats::complete.cases(candidate[by]))) {

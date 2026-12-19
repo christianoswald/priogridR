@@ -28,6 +28,9 @@ pg_weights <- function(
     stop("`neighbors` must be a data frame.", call. = FALSE)
   }
   validate_columns(neighbors, c("pgid", "neighbor_pgid"))
+  if (anyNA(neighbors[c("pgid", "neighbor_pgid")])) {
+    stop("Neighbor IDs must not contain missing values.", call. = FALSE)
+  }
   validate_flag(row_standardize, "row_standardize")
   validate_positive_number(power, "power")
   out <- neighbors
@@ -35,12 +38,24 @@ pg_weights <- function(
     out$weight <- rep(1, nrow(out))
   } else {
     validate_columns(out, "distance_km")
-    if (anyNA(out$distance_km) || any(!is.finite(out$distance_km)) ||
+    if (!is.numeric(out$distance_km) || anyNA(out$distance_km) || any(!is.finite(out$distance_km)) ||
         any(out$distance_km <= 0)) {
       stop("Inverse-distance weights require finite, positive `distance_km` values.",
            call. = FALSE)
     }
-    out$weight <- 1 / (out$distance_km ^ power)
+    if (row_standardize && nrow(out)) {
+      # Scale distances within each source before exponentiating. At least
+      # one neighbor per source then has an unnormalized weight of one.
+      log_distance <- log(out$distance_km)
+      minimum <- stats::ave(log_distance, out$pgid, FUN = min)
+      out$weight <- exp(-power * (log_distance - minimum))
+    } else {
+      out$weight <- exp(-power * log(out$distance_km))
+    }
+    if (any(!is.finite(out$weight) | is.na(out$weight))) {
+      stop("Inverse-distance weights are not finite; reduce `power` or standardize rows.",
+           call. = FALSE)
+    }
   }
   if (row_standardize && nrow(out)) {
     totals <- stats::ave(out$weight, out$pgid, FUN = sum)

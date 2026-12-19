@@ -1,3 +1,14 @@
+# Match each column independently so labels and timestamp formatting cannot
+# introduce collisions between distinct tuples.
+pg_group_key <- function(columns) {
+  codes <- lapply(columns, function(z) match(z, unique(z)))
+  do.call(paste, c(unname(codes), list(sep = ":", recycle0 = TRUE)))
+}
+
+pg_split_key <- function(key) {
+  unname(split(seq_along(key), factor(key, levels = unique(key))))
+}
+
 group_rows <- function(x, group_columns) {
   if (!nrow(x)) {
     return(list())
@@ -5,20 +16,7 @@ group_rows <- function(x, group_columns) {
   if (!length(group_columns)) {
     return(list(seq_len(nrow(x))))
   }
-  key_parts <- lapply(x[group_columns], function(value) {
-    if (inherits(value, "Date")) {
-      value <- format(value, "%Y-%m-%d")
-    }
-    if (inherits(value, "POSIXt")) {
-      value <- format(value, "%Y-%m-%d %H:%M:%OS", tz = "UTC")
-    }
-    addNA(factor(value, exclude = NULL), ifany = TRUE)
-  })
-  key <- do.call(
-    interaction,
-    c(key_parts, list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
-  split(seq_len(nrow(x)), key, drop = TRUE)
+  pg_split_key(pg_group_key(x[group_columns]))
 }
 
 validate_geodesic_engine <- function(x) {

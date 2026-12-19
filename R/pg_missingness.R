@@ -44,13 +44,10 @@ pg_missingness <- function(x, variables = NULL, id = "pgid", time = NULL,
     groups <- list(seq_len(nrow(data)))
     representatives <- data.frame(variable = NA_character_, stringsAsFactors = FALSE)
   } else {
-    # Encode each column independently; NA has its own code, and
-    # separator characters in labels cannot collide with encoded keys.
-    codes <- lapply(data[group], function(z) match(z, unique(z)))
-    key <- do.call(paste, c(unname(codes), list(sep = ":", recycle0 = TRUE)))
+    key <- pg_group_key(data[group])
     first <- !duplicated(key)
     representatives <- data[first, group, drop = FALSE]
-    groups <- split(seq_len(nrow(data)), factor(key, levels = key[first]))
+    groups <- pg_split_key(key)
   }
 
   out <- do.call(rbind, lapply(variables, function(variable) {

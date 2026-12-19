@@ -17,7 +17,9 @@ pg_crosswalk(
 \arguments{
 \item{target}{An \code{sf} object containing polygon targets.}
 
-\item{target_id}{Name of the target identifier column.}
+\item{target_id}{Name of the target identifier column. Must not be \code{pgid},
+\code{overlap_area_km2}, \code{allocation_area_km2}, \code{cell_fraction}, or
+\code{target_fraction}.}
 
 \item{pgid}{Optional cell IDs. By default every configured cell is used.}
 
@@ -39,6 +41,11 @@ assignment and the whole cell area for discrete assignments.
 Intersects configured cell polygons with a target polygon system. Fractional
 assignment retains every positive-area overlap; largest-overlap and centroid
 assignment return at most one target per cell.
+}
+\details{
+Fractional assignment rejects per-cell allocations above one, but
+this does not establish that the target polygons are disjoint. Supply
+non-overlapping targets for mutually exclusive allocations.
 }
 \examples{
 config <- priogrid::pg_config(nrow = 18, ncol = 36)

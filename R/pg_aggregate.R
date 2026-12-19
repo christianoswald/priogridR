@@ -63,16 +63,9 @@ pg_aggregate <- function(
            call. = FALSE)
     }
   }
-  groups <- cross_level_groups(data, by)
-  output <- data[!duplicated(data[by]), by, drop = FALSE]
-  key <- do.call(
-    interaction,
-    c(data[by], list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
-  output_key <- do.call(
-    interaction,
-    c(output[by], list(drop = TRUE, lex.order = TRUE, sep = "\r"))
-  )
+  key <- pg_group_key(data[by])
+  groups <- pg_split_key(key)
+  output <- data[!duplicated(key), by, drop = FALSE]
   result_names <- if (is.null(suffix)) values else paste0(values, suffix)
   if (any(result_names %in% by) || anyDuplicated(result_names)) {
     stop("Output column names conflict with grouping columns.", call. = FALSE)
@@ -98,8 +91,7 @@ pg_aggregate <- function(
       if (!any(keep)) return(NA_real_)
       stats::weighted.mean(x[keep], w[keep])
     }, numeric(1))
-    group_keys <- vapply(groups, function(rows) as.character(key[rows[1L]]), "")
-    output[[result_names[i]]] <- summaries[match(as.character(output_key), group_keys)]
+    output[[result_names[i]]] <- summaries
   }
   rownames(output) <- NULL
   output

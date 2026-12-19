@@ -37,15 +37,9 @@ validate_temporal_panel <- function(
   order_args <- c(data[c(pgid, group, time)], list(na.last = TRUE))
   ordered_rows <- do.call(order, order_args)
   grouping <- c(pgid, group)
-  group_key <- do.call(
-    interaction,
-    c(
-      data[ordered_rows, grouping, drop = FALSE],
-      list(drop = TRUE, lex.order = TRUE)
-    )
-  )
-  rows <- split(ordered_rows, group_key, drop = TRUE)
-  list(rows = unname(rows), keys = keys)
+  key <- pg_group_key(data[ordered_rows, grouping, drop = FALSE])
+  rows <- lapply(pg_split_key(key), function(i) ordered_rows[i])
+  list(rows = rows, keys = keys)
 }
 
 validate_periods <- function(periods, argument = "periods") {

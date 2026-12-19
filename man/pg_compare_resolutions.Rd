@@ -34,6 +34,9 @@ the same cell and optional panel keys. Cell detail exposes signed, absolute,
 and relative differences; summary detail reports matching coverage, bias,
 mean absolute error, root mean squared error, and correlation.
 }
+\details{
+Compared values may be missing, but must not be infinite.
+}
 \examples{
 reference <- data.frame(pgid = 1:3, value = c(1, 2, 3))
 candidate <- data.frame(pgid = 1:3, value = c(1, 2.5, 2.5))

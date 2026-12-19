@@ -24,7 +24,8 @@ pg_time_since(
 
 \item{pgid}{Name of the PRIO-GRID cell-ID column.}
 
-\item{units}{Measure elapsed time in \code{"periods"} or \code{"days"}.}
+\item{units}{Measure elapsed time in \code{"periods"} or \code{"days"}. For
+POSIXt timestamps, a day is 24 hours, not a local calendar date change.}
 
 \item{group}{Optional additional grouping-column names.}
 

@@ -5,7 +5,9 @@
 #' assignment return at most one target per cell.
 #'
 #' @param target An `sf` object containing polygon targets.
-#' @param target_id Name of the target identifier column.
+#' @param target_id Name of the target identifier column. Must not be `pgid`,
+#'   `overlap_area_km2`, `allocation_area_km2`, `cell_fraction`, or
+#'   `target_fraction`.
 #' @param pgid Optional cell IDs. By default every configured cell is used.
 #' @param assignment One of `"fractional"`, `"largest"`, or `"centroid"`.
 #' @param keep_unmatched Include cells without a target match?
@@ -15,6 +17,9 @@
 #'   allocation areas in square kilometres, and fractions of the source cell
 #'   and target polygon. Allocation area equals overlap area for fractional
 #'   assignment and the whole cell area for discrete assignments.
+#' @details Fractional assignment rejects per-cell allocations above one, but
+#'   this does not establish that the target polygons are disjoint. Supply
+#'   non-overlapping targets for mutually exclusive allocations.
 #' @examples
 #' config <- priogrid::pg_config(nrow = 18, ncol = 36)
 #' target <- pg_geometry(342:344, config = config)
@@ -33,6 +38,12 @@ pg_crosswalk <- function(
   assignment <- match.arg(assignment)
   missing_geometry <- match.arg(missing_geometry)
   validate_flag(keep_unmatched, "keep_unmatched")
+  validate_variable(target_id)
+  if (target_id %in% c("pgid", "overlap_area_km2", "allocation_area_km2",
+                       "cell_fraction", "target_fraction")) {
+    stop("`target_id` is reserved for a crosswalk output column: ", target_id,
+         ".", call. = FALSE)
+  }
   target <- prepare_target_geometry(target, target_id, missing_geometry)
   source <- pg_geometry(pgid, geometry = "polygon", config = config)
   source_ids <- source$pgid
@@ -117,7 +128,7 @@ pg_crosswalk <- function(
     if (any(allocated > 1 + 1e-7)) {
       stop(
         paste0(
-          "Target polygons overlap within one or more cells, which would ",
+          "Target allocations exceed one complete source cell, which would ",
           "double count fractional allocations."
         ),
         call. = FALSE

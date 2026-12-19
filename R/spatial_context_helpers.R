@@ -61,7 +61,7 @@ split_panel_rows <- function(data, time) {
   if (is.null(time)) {
     return(list(`__all__` = seq_len(nrow(data))))
   }
-  split(seq_len(nrow(data)), interaction(data[time], drop = TRUE, lex.order = TRUE))
+  pg_split_key(pg_group_key(data[time]))
 }
 
 summarise_buffer_values <- function(x, statistic, na_rm) {
