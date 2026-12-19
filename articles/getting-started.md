@@ -77,9 +77,9 @@ pg_validate_data(cell_data, config = config)
 #>  missing_combinations information 69
 cell_data
 #>   pgid event_count
-#> 1   34           1
-#> 2   40           1
-#> 3   55           2
+#> 1   40           1
+#> 2   55           2
+#> 3   34           1
 sum(cell_data$event_count) == nrow(events)
 #> [1] TRUE
 ```
@@ -111,16 +111,16 @@ directory:
 
 pg_paths(root = tempdir())
 #> $root
-#> [1] "/tmp/RtmpvrvbiS"
+#> [1] "/tmp/RtmpfLDZeP"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpvrvbiS/data/raw"
+#> [1] "/tmp/RtmpfLDZeP/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpvrvbiS/data/processed"
+#> [1] "/tmp/RtmpfLDZeP/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpvrvbiS/data/temp"
+#> [1] "/tmp/RtmpfLDZeP/data/temp"
 ```
 
 Pass `create = TRUE` when the directories should be created.

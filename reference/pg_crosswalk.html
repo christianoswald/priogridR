@@ -11,7 +11,7 @@ assignment return at most one target per cell."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@ assignment return at most one target per cell."><meta property="og:image" conten
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Construct a crosswalk from PRIO-GRID cells to polygons</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.5/R/pg_crosswalk.R" class="external-link"><code>R/pg_crosswalk.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/R/pg_crosswalk.R" class="external-link"><code>R/pg_crosswalk.R</code></a></small>
       <div class="d-none name"><code>pg_crosswalk.Rd</code></div>
     </div>
 
@@ -78,7 +78,9 @@ assignment return at most one target per cell.</p>
 
 
 <dt id="arg-target-id">target_id<a class="anchor" aria-label="anchor" href="#arg-target-id"></a></dt>
-<dd><p>Name of the target identifier column.</p></dd>
+<dd><p>Name of the target identifier column. Must not be <code>pgid</code>,
+<code>overlap_area_km2</code>, <code>allocation_area_km2</code>, <code>cell_fraction</code>, or
+<code>target_fraction</code>.</p></dd>
 
 
 <dt id="arg-pgid">pgid<a class="anchor" aria-label="anchor" href="#arg-pgid"></a></dt>
@@ -107,6 +109,12 @@ assignment return at most one target per cell.</p>
 allocation areas in square kilometres, and fractions of the source cell
 and target polygon. Allocation area equals overlap area for fractional
 assignment and the whole cell area for discrete assignments.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Fractional assignment rejects per-cell allocations above one, but
+this does not establish that the target polygons are disjoint. Supply
+non-overlapping targets for mutually exclusive allocations.</p>
     </div>
 
     <div class="section level2">

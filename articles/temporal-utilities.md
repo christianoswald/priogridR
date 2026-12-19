@@ -153,8 +153,11 @@ elapsed[c("pgid", "year", "onset", "onset_time_since")]
 #> 10    2 2022 FALSE                2
 ```
 
-For irregularly spaced `Date` or `POSIXt` observations, use
-`units = "days"` to calculate elapsed calendar days.
+For irregularly spaced `Date` observations, use `units = "days"` to
+calculate elapsed days. For `POSIXt` timestamps, the same option
+measures elapsed time in 24-hour days, not the number of local calendar
+date changes. Across a daylight-saving transition, the same local clock
+time on consecutive dates can be 23 or 25 hours apart.
 
 ``` r
 

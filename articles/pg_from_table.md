@@ -72,9 +72,9 @@ head(population_pg)
 #>   pgid population
 #> 1  487   26308.96
 #> 2  488   65772.40
-#> 3  489   39463.44
-#> 4  523   23691.04
-#> 5  524   59227.60
+#> 3  523   23691.04
+#> 4  524   59227.60
+#> 5  489   39463.44
 #> 6  525   35536.56
 c(source_total = sum(population$population_total),
   allocated_total = sum(population_pg$population))
@@ -136,11 +136,11 @@ population_time <- pg_from_table(
 head(population_time)
 #>   pgid measurement_date population
 #> 1  487       2020-12-31   26308.96
-#> 2  487       2021-12-31   26835.14
-#> 3  488       2020-12-31   65772.40
-#> 4  488       2021-12-31   67087.85
-#> 5  489       2020-12-31   39463.44
-#> 6  489       2021-12-31   40252.71
+#> 2  488       2020-12-31   65772.40
+#> 3  523       2020-12-31   23691.04
+#> 4  524       2020-12-31   59227.60
+#> 5  487       2021-12-31   26835.14
+#> 6  488       2021-12-31   67087.85
 ```
 
 Before conversion, check for duplicate table keys, unmatched

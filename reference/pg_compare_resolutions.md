@@ -46,6 +46,10 @@ pg_compare_resolutions(
 
 A data frame of summary metrics or aligned cell-level differences.
 
+## Details
+
+Compared values may be missing, but must not be infinite.
+
 ## Examples
 
 ``` r

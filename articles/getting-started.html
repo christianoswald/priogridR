@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Getting started with priogridR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.5/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
@@ -142,9 +142,9 @@ establish where monitoring took place.</p>
 <span><span class="co">#&gt;  missing_combinations information 69</span></span>
 <span><span class="va">cell_data</span></span>
 <span><span class="co">#&gt;   pgid event_count</span></span>
-<span><span class="co">#&gt; 1   34           1</span></span>
-<span><span class="co">#&gt; 2   40           1</span></span>
-<span><span class="co">#&gt; 3   55           2</span></span>
+<span><span class="co">#&gt; 1   40           1</span></span>
+<span><span class="co">#&gt; 2   55           2</span></span>
+<span><span class="co">#&gt; 3   34           1</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cell_data</span><span class="op">$</span><span class="va">event_count</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">events</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>Use <code><a href="../reference/pg_neighbors.html">pg_neighbors()</a></code> for a quick vector of first-order
@@ -168,16 +168,16 @@ changing the working directory:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_paths.html">pg_paths</a></span><span class="op">(</span>root <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $root</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpvrvbiS"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfLDZeP"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $raw</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpvrvbiS/data/raw"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfLDZeP/data/raw"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $processed</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpvrvbiS/data/processed"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfLDZeP/data/processed"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $temporary</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpvrvbiS/data/temp"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfLDZeP/data/temp"</span></span></code></pre></div>
 <p>Pass <code>create = TRUE</code> when the directories should be
 created.</p>
 <p>Decide where you can interpret the absence of records as zero before

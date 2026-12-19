@@ -1,5 +1,15 @@
 # Changelog
 
+## priogridR 0.9.6
+
+- Reject reserved target ID names in crosswalks and infinite inputs in
+  resolution comparisons.
+- Keep distinct grouping keys separate even when labels contain
+  separators.
+- Stabilize row-standardized inverse-distance weights at large decay
+  powers.
+- Explain undetected partial target overlap and elapsed timestamp days.
+
 ## priogridR 0.9.5
 
 - Reject malformed allocation weights on matched crosswalk rows and

@@ -39,7 +39,8 @@ pg_time_since(
 
 - units:
 
-  Measure elapsed time in `"periods"` or `"days"`.
+  Measure elapsed time in `"periods"` or `"days"`. For POSIXt
+  timestamps, a day is 24 hours, not a local calendar date change.
 
 - group:
 

@@ -27,7 +27,9 @@ pg_crosswalk(
 
 - target_id:
 
-  Name of the target identifier column.
+  Name of the target identifier column. Must not be `pgid`,
+  `overlap_area_km2`, `allocation_area_km2`, `cell_fraction`, or
+  `target_fraction`.
 
 - pgid:
 
@@ -55,6 +57,12 @@ A data frame containing `pgid`, the target identifier, overlap and
 allocation areas in square kilometres, and fractions of the source cell
 and target polygon. Allocation area equals overlap area for fractional
 assignment and the whole cell area for discrete assignments.
+
+## Details
+
+Fractional assignment rejects per-cell allocations above one, but this
+does not establish that the target polygons are disjoint. Supply
+non-overlapping targets for mutually exclusive allocations.
 
 ## Examples
 

@@ -132,6 +132,13 @@ with its largest overlap, while `assignment = "centroid"` uses the cell
 centre. Overlapping targets make a centroid assignment ambiguous and
 therefore produce an error.
 
+For mutually exclusive allocations, check that your target polygons do
+not overlap. The per-cell check only detects allocation totals above
+one. Suppose two targets each cover 30% of a cell and share an area
+covering 10% of the cell: the allocation fractions sum to 60%, but their
+union covers only 50%. The shared 10% is counted twice even though the
+check passes.
+
 The returned diagnostics distinguish:
 
 - `overlap_area_km2`: the observed geometric intersection;

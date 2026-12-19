@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Aggregation and cross-level workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.5/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/cross-level-workflows.Rmd" class="external-link"><code>vignettes/cross-level-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>cross-level-workflows.Rmd</code></div>
     </div>
 
@@ -191,6 +191,12 @@ target with its largest overlap, while
 <code>assignment = "centroid"</code> uses the cell centre. Overlapping
 targets make a centroid assignment ambiguous and therefore produce an
 error.</p>
+<p>For mutually exclusive allocations, check that your target polygons
+do not overlap. The per-cell check only detects allocation totals above
+one. Suppose two targets each cover 30% of a cell and share an area
+covering 10% of the cell: the allocation fractions sum to 60%, but their
+union covers only 50%. The shared 10% is counted twice even though the
+check passes.</p>
 <p>The returned diagnostics distinguish:</p>
 <ul>
 <li>
