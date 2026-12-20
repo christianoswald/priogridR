@@ -111,16 +111,16 @@ directory:
 
 pg_paths(root = tempdir())
 #> $root
-#> [1] "/tmp/RtmpjaFfXb"
+#> [1] "/tmp/Rtmp1OWysx"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpjaFfXb/data/raw"
+#> [1] "/tmp/Rtmp1OWysx/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpjaFfXb/data/processed"
+#> [1] "/tmp/Rtmp1OWysx/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpjaFfXb/data/temp"
+#> [1] "/tmp/Rtmp1OWysx/data/temp"
 ```
 
 Pass `create = TRUE` when the directories should be created.
