@@ -27,7 +27,8 @@ pg_spatial_lag(
 \item{time}{Optional character vector naming temporal grouping columns.}
 
 \item{weights}{Optional table with \code{pgid}, \code{neighbor_pgid}, and \code{weight}.
-When omitted, weights are created from \code{\link[=pg_neighbor_table]{pg_neighbor_table()}}.}
+When omitted, weights are created from \code{\link[=pg_neighbor_table]{pg_neighbor_table()}}.
+Zero-weight edges are ignored; a cell without nonzero edges receives \code{NA}.}
 
 \item{method}{Contiguity method used when \code{weights} is omitted.}
 

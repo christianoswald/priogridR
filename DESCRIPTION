@@ -1,7 +1,7 @@
 Package: priogridR
 Type: Package
 Title: Functions for Working with PRIO-GRID Data
-Version: 0.9.6
+Version: 0.9.7
 Authors@R: person(
     given = "Christian",
     family = "Oswald",

@@ -61,7 +61,7 @@ pg_compare <- function(x, y, id = "pgid", time = NULL, variables = NULL,
     y_row <- unique_helper_name(b_keys, ".pg_y_row")
     a_keys[[x_row]] <- seq_len(nrow(a))
     b_keys[[y_row]] <- seq_len(nrow(b))
-    matched <- merge(a_keys, b_keys, by = keys, all = TRUE, sort = FALSE)
+    matched <- pg_merge_keys(a_keys, b_keys, by = keys, all = TRUE, sort = FALSE)
     shared <- !is.na(matched[[x_row]]) & !is.na(matched[[y_row]])
     ix <- matched[[x_row]][shared]
     iy <- matched[[y_row]][shared]

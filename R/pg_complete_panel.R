@@ -94,7 +94,7 @@ pg_complete_panel <- function(
   present_name <- unique_helper_name(data, ".pg_present")
   skeleton[[order_name]] <- seq_len(nrow(skeleton))
   data[[present_name]] <- rep(TRUE, nrow(data))
-  output <- merge(skeleton, data, by = keys, all.x = TRUE, sort = FALSE)
+  output <- pg_merge_keys(skeleton, data, by = keys, all.x = TRUE, sort = FALSE)
   output <- output[order(output[[order_name]]), , drop = FALSE]
   introduced <- is.na(output[[present_name]])
   if (!is.null(fill)) {

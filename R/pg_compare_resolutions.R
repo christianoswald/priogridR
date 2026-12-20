@@ -70,7 +70,7 @@ pg_compare_resolutions <- function(
     stop("Output column names collide: ", paste(collisions, collapse = ", "),
          ".", call. = FALSE)
   }
-  merged <- merge(
+  merged <- pg_merge_keys(
     reference[c(by, values)], candidate[c(by, values)],
     by = by, all = TRUE, sort = FALSE, suffixes = suffix
   )

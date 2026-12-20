@@ -1,3 +1,10 @@
+# priogridR 0.9.7
+
+* Match multi-column keys without mistaking distinct tuples for the same key
+  in joins, comparisons, or panel completion.
+* Ignore zero-weight neighbors in spatial lags, and return missing for
+  cells without nonzero-weight neighbors. Clarify this in the spatial vignette.
+
 # priogridR 0.9.6
 
 * Reject reserved target ID names in crosswalks and infinite inputs in

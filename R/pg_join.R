@@ -77,7 +77,7 @@ pg_join <- function(
   y_check <- y_key
   x_check[[x_marker]] <- rep(TRUE, nrow(x_check))
   y_check[[y_marker]] <- rep(TRUE, nrow(y_check))
-  key_check <- merge(x_check, y_check, by = by, all = TRUE, sort = FALSE)
+  key_check <- pg_merge_keys(x_check, y_check, by = by, all = TRUE, sort = FALSE)
   unmatched_x <- sum(is.na(key_check[[y_marker]]))
   unmatched_y <- sum(is.na(key_check[[x_marker]]))
   if (identical(unmatched, "error") && (unmatched_x || unmatched_y)) {
@@ -91,7 +91,7 @@ pg_join <- function(
   y_order <- unique_helper_name(occupied, ".pg_y_order")
   x[[x_order]] <- seq_len(nrow(x))
   y[[y_order]] <- seq_len(nrow(y))
-  output <- merge(
+  output <- pg_merge_keys(
     x, y, by = by,
     all.x = join %in% c("left", "full"),
     all.y = identical(join, "full"),

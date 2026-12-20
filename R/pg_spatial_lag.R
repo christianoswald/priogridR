@@ -10,6 +10,7 @@
 #' @param time Optional character vector naming temporal grouping columns.
 #' @param weights Optional table with `pgid`, `neighbor_pgid`, and `weight`.
 #'   When omitted, weights are created from [pg_neighbor_table()].
+#'   Zero-weight edges are ignored; a cell without nonzero edges receives `NA`.
 #' @param method Contiguity method used when `weights` is omitted.
 #' @param wrap_longitude Should default neighborhoods wrap across the
 #'   antimeridian?
@@ -81,7 +82,7 @@ pg_spatial_lag <- function(
     neighbor_values <- group_values[value_index]
     for (j in seq_along(rows)) {
       source <- group_ids[j]
-      use <- which(weights$pgid == source)
+      use <- which(weights$pgid == source & weights$weight != 0)
       if (!length(use)) next
       values_j <- neighbor_values[use]
       weights_j <- weights$weight[use]

@@ -63,3 +63,29 @@ check_join_keys <- function(x, by, argument) {
   }
   invisible(x)
 }
+
+# Prepend an unambiguous tuple code to the keys used by merge.data.frame.
+# Keeping the original keys in the merge preserves its column and type rules.
+pg_merge_keys <- function(x, y, by, ..., suffixes = c(".x", ".y")) {
+  if (length(by) < 2L) {
+    return(merge(x, y, by = by, ..., suffixes = suffixes))
+  }
+  columns <- Map(function(left, right) {
+    if (is.factor(left) || is.factor(right) ||
+        (!identical(class(left), class(right)) &&
+         !(is.numeric(left) && is.numeric(right)))) {
+      return(c(as.character(left), as.character(right)))
+    }
+    c(left, right)
+  }, x[by], y[by])
+  key <- pg_group_key(columns)
+  occupied <- c(names(x), names(y), paste0(names(x), suffixes[1L]),
+                paste0(names(y), suffixes[2L]))
+  marker <- ".pg_tuple"
+  while (marker %in% occupied) marker <- paste0(marker, "_")
+  x[[marker]] <- key[seq_len(nrow(x))]
+  y[[marker]] <- key[nrow(x) + seq_len(nrow(y))]
+  out <- merge(x, y, by = c(marker, by), ..., suffixes = suffixes)
+  out[[marker]] <- NULL
+  out
+}
