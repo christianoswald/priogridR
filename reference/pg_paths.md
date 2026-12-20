@@ -37,30 +37,30 @@ A named list of normalized paths.
 ``` r
 pg_paths(root = tempdir())
 #> $root
-#> [1] "/tmp/RtmpFwsdE3"
+#> [1] "/tmp/RtmpumhW05"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpFwsdE3/data/raw"
+#> [1] "/tmp/RtmpumhW05/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpFwsdE3/data/processed"
+#> [1] "/tmp/RtmpumhW05/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpFwsdE3/data/temp"
+#> [1] "/tmp/RtmpumhW05/data/temp"
 #> 
 
 example_root <- file.path(tempdir(), "priogridR-project")
 pg_paths(root = example_root, create = TRUE)
 #> $root
-#> [1] "/tmp/RtmpFwsdE3/priogridR-project"
+#> [1] "/tmp/RtmpumhW05/priogridR-project"
 #> 
 #> $raw
-#> [1] "/tmp/RtmpFwsdE3/priogridR-project/data/raw"
+#> [1] "/tmp/RtmpumhW05/priogridR-project/data/raw"
 #> 
 #> $processed
-#> [1] "/tmp/RtmpFwsdE3/priogridR-project/data/processed"
+#> [1] "/tmp/RtmpumhW05/priogridR-project/data/processed"
 #> 
 #> $temporary
-#> [1] "/tmp/RtmpFwsdE3/priogridR-project/data/temp"
+#> [1] "/tmp/RtmpumhW05/priogridR-project/data/temp"
 #> 
 ```

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Spatial context</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.6/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/vignettes/spatial-context.Rmd" class="external-link"><code>vignettes/spatial-context.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-context.Rmd</code></div>
     </div>
 
@@ -335,6 +335,21 @@ yields <code>(4 + 6 + 8) / 4 = 4.5</code>: the original weights are
 <p>The result of 4.5 retains the original weight scale; 6 is the mean
 among observed neighbors. Choose the estimand before dropping missing
 neighbors.</p>
+<p>A missing neighbor with weight zero is different: it contributes
+nothing and does not make the lag missing, even with
+<code>na_rm = FALSE</code>. Keeping the other three weights at 0.25
+again gives 4.5. If a focal cell has no nonzero weights, its lag is
+<code>NA</code>, not zero.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zero_weights</span> <span class="op">&lt;-</span> <span class="va">focal_weights</span></span>
+<span><span class="va">zero_weights</span><span class="op">$</span><span class="va">weight</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">zero_weight_lag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_spatial_lag.html">pg_spatial_lag</a></span><span class="op">(</span></span>
+<span>  <span class="va">local_values</span>, <span class="st">"events"</span>, weights <span class="op">=</span> <span class="va">zero_weights</span>, config <span class="op">=</span> <span class="va">config</span></span>
+<span><span class="op">)</span><span class="op">$</span><span class="va">events_spatial_lag</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">zero_weight_lag</span>, <span class="fl">4.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>positive_weight <span class="op">=</span> <span class="fu">lag_at_focal</span><span class="op">(</span><span class="va">local_values</span><span class="op">)</span>, zero_weight <span class="op">=</span> <span class="va">zero_weight_lag</span><span class="op">)</span></span>
+<span><span class="co">#&gt; positive_weight     zero_weight </span></span>
+<span><span class="co">#&gt;              NA             4.5</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="distances-and-nearest-cells">Distances and nearest cells<a class="anchor" aria-label="anchor" href="#distances-and-nearest-cells"></a>
@@ -342,7 +357,7 @@ neighbors.</p>
 <p><code><a href="../reference/pg_distance.html">pg_distance()</a></code> supports paired comparisons and all
 source-destination combinations. <code><a href="../reference/pg_nearest.html">pg_nearest()</a></code> returns an
 ordered, deterministic nearest-cell table.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pg_distance.html">pg_distance</a></span><span class="op">(</span><span class="fl">20</span><span class="op">:</span><span class="fl">22</span>, <span class="fl">23</span><span class="op">:</span><span class="fl">25</span>, config <span class="op">=</span> <span class="va">config</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   from_pgid to_pgid distance_km</span></span>
 <span><span class="co">#&gt; 1        20      23    287.4533</span></span>
@@ -379,7 +394,7 @@ ordered, deterministic nearest-cell table.</p>
 <p><code><a href="../reference/pg_buffer_summary.html">pg_buffer_summary()</a></code> calculates a sum, mean, count,
 minimum, or maximum over cells within a radius. The focal cell is
 included by default, and time columns again keep periods separate.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">buffered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pg_buffer_summary.html">pg_buffer_summary</a></span><span class="op">(</span></span>
 <span>  <span class="va">panel</span>,</span>
 <span>  value <span class="op">=</span> <span class="st">"events"</span>,</span>

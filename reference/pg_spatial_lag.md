@@ -44,6 +44,8 @@ pg_spatial_lag(
   Optional table with `pgid`, `neighbor_pgid`, and `weight`. When
   omitted, weights are created from
   [`pg_neighbor_table()`](https://christianoswald.github.io/priogridR/reference/pg_neighbor_table.md).
+  Zero-weight edges are ignored; a cell without nonzero edges receives
+  `NA`.
 
 - method:
 

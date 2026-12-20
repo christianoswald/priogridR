@@ -294,6 +294,24 @@ The result of 4.5 retains the original weight scale; 6 is the mean among
 observed neighbors. Choose the estimand before dropping missing
 neighbors.
 
+A missing neighbor with weight zero is different: it contributes nothing
+and does not make the lag missing, even with `na_rm = FALSE`. Keeping
+the other three weights at 0.25 again gives 4.5. If a focal cell has no
+nonzero weights, its lag is `NA`, not zero.
+
+``` r
+
+zero_weights <- focal_weights
+zero_weights$weight[1] <- 0
+zero_weight_lag <- pg_spatial_lag(
+  local_values, "events", weights = zero_weights, config = config
+)$events_spatial_lag[1]
+stopifnot(isTRUE(all.equal(zero_weight_lag, 4.5)))
+c(positive_weight = lag_at_focal(local_values), zero_weight = zero_weight_lag)
+#> positive_weight     zero_weight 
+#>              NA             4.5
+```
+
 ## Distances and nearest cells
 
 [`pg_distance()`](https://christianoswald.github.io/priogridR/reference/pg_distance.md)

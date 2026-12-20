@@ -11,7 +11,7 @@ neighborhood, so the resulting lag is the neighboring-cell mean."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">priogridR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@ neighborhood, so the resulting lag is the neighboring-cell mean."><meta property
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Calculate a spatial lag</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/v0.9.6/R/pg_spatial_lag.R" class="external-link"><code>R/pg_spatial_lag.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/priogridR/blob/main/R/pg_spatial_lag.R" class="external-link"><code>R/pg_spatial_lag.R</code></a></small>
       <div class="d-none name"><code>pg_spatial_lag.Rd</code></div>
     </div>
 
@@ -94,7 +94,8 @@ neighborhood, so the resulting lag is the neighboring-cell mean.</p>
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Optional table with <code>pgid</code>, <code>neighbor_pgid</code>, and <code>weight</code>.
-When omitted, weights are created from <code><a href="pg_neighbor_table.html">pg_neighbor_table()</a></code>.</p></dd>
+When omitted, weights are created from <code><a href="pg_neighbor_table.html">pg_neighbor_table()</a></code>.
+Zero-weight edges are ignored; a cell without nonzero edges receives <code>NA</code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
